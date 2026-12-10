@@ -45,7 +45,7 @@ will not work).
 
 ```env
 EMAIL_SENDER=you@gmail.com
-EMAIL_APP_PASSWORD=abcdefghijklmnop
+EMAIL_APP_PASSWORD=your-app-password
 ```
 
 ## 4. Google Tasks for staff follow-ups (optional)

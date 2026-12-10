@@ -6,8 +6,16 @@ service-account*.json
 credentials*.json
 token*.json
 client_secret*.json
+gen-lang-client-*.json
+# Google downloads keys as <project-id>-<random>.json: no JSON file belongs in the root.
+/*.json
+secrets/
 *.pem
 *.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
 
 # --- Local data ----------------------------------------------------------------
 *.db
