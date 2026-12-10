@@ -16,7 +16,6 @@ from __future__ import annotations
 import datetime as dt
 import logging
 import uuid
-from typing import Any
 
 from flask import Flask, jsonify, make_response, render_template, request, session
 
@@ -27,10 +26,6 @@ log = logging.getLogger(__name__)
 
 NAME_COOKIE = "client_name"
 MAX_MESSAGE_LENGTH = 2000
-
-# One Gemini chat per browser, kept in memory. Fine for a demo; a real
-# deployment would store conversation history in a database or Redis.
-_chats: dict[str, Any] = {}
 
 
 def _browser_sid() -> str:
@@ -70,6 +65,7 @@ def create_app() -> Flask:
     app.secret_key = config.FLASK_SECRET_KEY
     app.register_blueprint(admin_bp)
     client_store.init_db()
+    client_store.prune_chat_history(config.CHAT_RETENTION_HOURS * 3600)
 
     if config.FLASK_SECRET_KEY == "dev-only-change-me":
         log.warning("FLASK_SECRET_KEY is not set. Fine for local testing only.")
@@ -145,10 +141,7 @@ def create_app() -> Flask:
             return jsonify(reply=config.LIMIT_MESSAGE), 429
 
         try:
-            chat = _chats.get(sid)
-            if chat is None:
-                chat = _chats[sid] = agent.create_chat(sid)
-            reply = calendar_service.fix_weekdays(chat.send_message(message).text or "")
+            reply = agent.reply(sid, message)
         except Exception:
             log.exception("Chat error")
             return jsonify(reply="Sorry, something went wrong. Please try again in a moment."), 500

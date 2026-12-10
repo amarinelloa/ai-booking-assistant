@@ -8,6 +8,7 @@ without touching the booking logic.
 from __future__ import annotations
 
 import datetime as dt
+from zoneinfo import ZoneInfo
 
 from booking_assistant import config
 from booking_assistant.calendar_service import WEEKDAYS
@@ -59,7 +60,7 @@ def build_system_instructions(
     today: dt.date | None = None,
 ) -> str:
     """Return the full system prompt for one chat session."""
-    today = today or dt.date.today()
+    today = today or dt.datetime.now(ZoneInfo(config.TIMEZONE)).date()
     open_from = f"{config.OPENING_HOUR:02d}:00"
     open_to = f"{config.CLOSING_HOUR:02d}:00"
 

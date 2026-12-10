@@ -12,13 +12,14 @@ sequenceDiagram
 
     B->>F: POST /api/chat {"message": "Anything free on Wednesday?"}
     F->>F: rate limit check (client_store)
-    F->>G: chat.send_message(...)
+    F->>F: load earlier messages (client_store)
+    F->>G: new chat with a fresh prompt + history, send_message(...)
     G->>T: check_availability("2026-05-13")
     T->>C: list events for that day
     C-->>T: busy events
     T-->>G: ["09:00", "10:00", "14:00"]
     G-->>F: "Free times: [btn:09:00] [btn:10:00] [btn:14:00]"
-    F->>F: fix_weekdays(reply)
+    F->>F: fix_weekdays(reply), save both messages
     F-->>B: {"reply": "..."}
     B->>B: render [btn:HH:MM] as buttons
 ```
@@ -26,6 +27,16 @@ sequenceDiagram
 The **Google Gen AI SDK** runs the tool loop for us ("automatic function
 calling"): when Gemini asks for a tool, the SDK calls the Python function and
 sends the result back, up to 10 times per message.
+
+The server keeps **no chat in memory**. For every message, `agent.reply()`
+loads the last `CHAT_HISTORY_MESSAGES` messages of this browser from SQLite,
+builds a new Gemini chat with a freshly written system prompt (today's date,
+the logged-in client and their bookings), sends the message and saves the
+question and answer. So conversations survive restarts, any server process can
+answer any message, and the prompt never goes stale. Only the text of each
+turn is stored, not tool calls: the model calls tools again when it needs
+current data. Logging out deletes the conversation, and messages older than
+`CHAT_RETENTION_HOURS` are dropped.
 
 ## Modules
 
@@ -91,7 +102,7 @@ stay correct across daylight-saving changes.
 
 ## Data
 
-- **SQLite** (`clients.db`): clients, bookings, sessions and the rate-limit log.
+- **SQLite** (`clients.db`): clients, bookings, sessions, chat history and the rate-limit log.
   It is created automatically on first start.
 - **Google Calendar** is the source of truth for availability. The local
   `bookings` table records who booked which event.
@@ -100,6 +111,5 @@ stay correct across daylight-saving changes.
 
 ## Known limitations
 
-See the [roadmap](../ROADMAP.md). The main ones: chat sessions are held in
-memory (one process, lost on restart), and the admin forms have no CSRF
-tokens yet.
+See the [roadmap](../ROADMAP.md). The main ones are listed under
+"Hardening" there, one step at a time.

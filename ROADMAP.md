@@ -15,15 +15,32 @@ open an issue with the **Feature request** template.
 - Rate limiting per client
 - Offline test suite and CI (lint + tests on Python 3.10–3.13)
 
+## 🔧 Hardening (in progress, one step at a time)
+
+Found in a full code review. Each step ships with offline tests.
+
+1. [x] **Persistent chat history:** chats live in a Python dictionary today, so
+       they are never freed, are lost on restart, and break with several server
+       processes. Store the history in SQLite and rebuild the Gemini session for
+       each message, with a fresh system prompt (today's date, logged-in state).
+2. [ ] **Password lockout:** lock a user number for 15 minutes after 5 wrong
+       passwords in the chat, and limit admin login attempts.
+3. [ ] **No double bookings:** hold a lock around "check the slot, then create
+       the event", so two people can't take the same time at once.
+4. [ ] **Contact details enforced in code:** `book_appointment` refuses to book
+       until the client has a phone number or email, instead of trusting the prompt.
+5. [ ] **Reuse the Google Calendar connection** instead of building a new one on
+       every call.
+6. [ ] **CSRF protection** for the admin forms.
+7. [ ] **Evaluation set:** scripted conversations run against the real Gemini
+       model, checking it still calls the right tools after prompt changes.
+8. [ ] **Pinned dependencies:** a lock file so every install gets the same versions.
+
 ## 🔜 Next
 
-- [ ] **Persistent chat history:** chats are kept in memory today, so they are
-      lost on restart and don't work with several server processes. Store the
-      history in SQLite and rebuild the Gemini session from it.
 - [ ] **Docker:** a `Dockerfile` and `docker compose up` for a one-command start.
 - [ ] **Live demo:** deploy to a free tier (Cloud Run or Render) with a demo calendar.
 - [ ] **Screenshots and a GIF** of the chat in the README.
-- [ ] **CSRF protection** for the admin forms (Flask-WTF).
 
 ## 🧭 Later
 
@@ -32,8 +49,6 @@ open an issue with the **Feature request** template.
 - [ ] **Several staff members / rooms:** book against more than one calendar.
 - [ ] **Reminders:** email or SMS reminder 24 hours before an appointment.
 - [ ] **Streaming replies:** show the answer word by word as Gemini writes it.
-- [ ] **Evaluation set:** scripted conversations that check the agent still
-      calls the right tools after prompt changes.
 - [ ] **Multi-language:** optional replies in the visitor's language.
 
 ## 💡 Ideas

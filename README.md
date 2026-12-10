@@ -100,6 +100,7 @@ commented list.
 | `FLASK_SECRET_KEY` | in production | Signs the session cookie |
 | `ADMIN_PASSWORD` | for `/admin` | The admin panel is disabled while this is empty |
 | `MAX_QUESTIONS`, `QUESTION_WINDOW_SECONDS` | | Chat rate limit per client |
+| `CHAT_HISTORY_MESSAGES`, `CHAT_RETENTION_HOURS` | | Past messages sent to the model (30), and how long they are kept (24 h) |
 
 To adapt the bot to your own business, edit the Markdown files in
 [`knowledge_base/`](knowledge_base) and the prompt in
@@ -134,7 +135,7 @@ docs/                           Architecture, Google setup, example conversation
 
 ```bash
 pip install -r requirements-dev.txt
-pytest           # 51 tests, run offline with a fake calendar and a temporary database
+pytest           # 55 tests, run offline with a fake calendar and a temporary database
 ruff check .     # lint
 ruff format .    # format
 ```

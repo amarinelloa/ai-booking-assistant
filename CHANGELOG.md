@@ -6,6 +6,11 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- Chat history is stored in SQLite instead of server memory: conversations survive
+  restarts, work with several server processes, and old ones are deleted. The
+  system prompt is rebuilt for every message, so the date and login state are always current.
+- Logging out deletes the conversation from the server.
+- "Today" is computed in the business timezone, not the server's.
 - The demo is now a neutral consulting business instead of a hearing-care clinic.
 - `CLINIC_NAME` / `CLINIC_ADDRESS` are renamed to `BUSINESS_NAME` / `BUSINESS_ADDRESS`.
 - Calendar invites use UTC times and escape text fields, so all calendar apps read them correctly.

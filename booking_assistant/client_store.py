@@ -101,6 +101,16 @@ def init_db() -> None:
                 updated_at          INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_sessions_client_sid ON sessions(client_sid);
+
+            CREATE TABLE IF NOT EXISTS chat_messages (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                browser_sid TEXT NOT NULL,
+                role        TEXT NOT NULL CHECK (role IN ('user', 'model')),
+                text        TEXT NOT NULL,
+                ts          INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_chat_messages_sid ON chat_messages(browser_sid, id);
+            CREATE INDEX IF NOT EXISTS idx_chat_messages_ts ON chat_messages(ts);
             """
         )
 
@@ -408,8 +418,42 @@ def get_pending_user_number(browser_sid: str) -> str | None:
 
 
 def log_out_session(browser_sid: str) -> None:
-    """Close the private area on this browser."""
+    """Close the private area on this browser and forget the conversation,
+    so the next person on this browser can't ask the model what was said."""
     _update_session(browser_sid, client_sid=None, pending_user_number=None)
+    clear_chat_history(browser_sid)
+
+
+# --- Chat history -----------------------------------------------------------------
+
+
+def add_chat_message(browser_sid: str, role: str, text: str) -> None:
+    with _connect() as con:
+        con.execute(
+            "INSERT INTO chat_messages (browser_sid, role, text, ts) VALUES (?, ?, ?, ?)",
+            (browser_sid, role, text, _now()),
+        )
+
+
+def get_chat_history(browser_sid: str, limit: int, max_age_seconds: int) -> list[dict]:
+    """The last `limit` messages of this browser's chat, oldest first."""
+    with _connect() as con:
+        rows = con.execute(
+            "SELECT role, text FROM chat_messages WHERE browser_sid = ? AND ts >= ? ORDER BY id DESC LIMIT ?",
+            (browser_sid, _now() - max_age_seconds, limit),
+        ).fetchall()
+    return [dict(r) for r in reversed(rows)]
+
+
+def clear_chat_history(browser_sid: str) -> None:
+    with _connect() as con:
+        con.execute("DELETE FROM chat_messages WHERE browser_sid = ?", (browser_sid,))
+
+
+def prune_chat_history(max_age_seconds: int) -> int:
+    """Delete messages older than `max_age_seconds`. Returns how many were deleted."""
+    with _connect() as con:
+        return con.execute("DELETE FROM chat_messages WHERE ts < ?", (_now() - max_age_seconds,)).rowcount
 
 
 # --- Rate limit -----------------------------------------------------------------

@@ -3,7 +3,7 @@ import datetime as dt
 import pytest
 
 from booking_assistant import agent, client_store, config
-from booking_assistant.web import _chats, create_app
+from booking_assistant.web import create_app
 
 
 def next_wednesday() -> str:
@@ -15,7 +15,6 @@ def next_wednesday() -> str:
 def client():
     app = create_app()
     app.config.update(TESTING=True)
-    _chats.clear()
     return app.test_client()
 
 
@@ -53,7 +52,7 @@ def test_chat_api_uses_the_agent_and_rate_limit(client, monkeypatch):
         def send_message(self, message):
             return type("Reply", (), {"text": f"You said: {message}"})()
 
-    monkeypatch.setattr(agent, "create_chat", lambda sid: FakeChat())
+    monkeypatch.setattr(agent, "create_chat", lambda sid, history=None: FakeChat())
     monkeypatch.setattr(config, "MAX_QUESTIONS", 2)
 
     assert client.post("/api/chat", json={"message": "hello"}).get_json()["reply"] == "You said: hello"
@@ -88,8 +87,8 @@ def test_create_chat_builds_a_gemini_session(monkeypatch):
 
     monkeypatch.setattr(config, "GOOGLE_API_KEY", "test-key")
     monkeypatch.setattr(agent, "_genai_client", genai.Client(api_key="test-key"))
-    chat = agent.create_chat("browser-1")
-    assert chat is not None
+    chat = agent.create_chat("browser-1", [{"role": "user", "text": "hi"}, {"role": "model", "text": "Hello!"}])
+    assert [(c.role, c.parts[0].text) for c in chat.get_history()] == [("user", "hi"), ("model", "Hello!")]
 
 
 def test_apis_reject_wrong_json_types(client, fake_calendar):
@@ -101,3 +100,53 @@ def test_apis_reject_wrong_json_types(client, fake_calendar):
 
 def test_admin_login_with_non_ascii_password(client, admin_password):
     assert client.post("/admin/login", data={"password": "contraseña"}).status_code == 200
+
+
+class RecordingChat:
+    """Stands in for Gemini: remembers what it was built with and echoes the message."""
+
+    built: list[dict] = []
+
+    def __init__(self, sid, history=None):
+        RecordingChat.built.append({"sid": sid, "history": list(history or [])})
+
+    def send_message(self, message):
+        return type("Reply", (), {"text": f"Echo: {message}"})()
+
+
+def test_chat_history_is_stored_and_reloaded_for_every_message(client, monkeypatch):
+    RecordingChat.built = []
+    monkeypatch.setattr(agent, "create_chat", RecordingChat)
+    client.post("/api/chat", json={"message": "first"})
+    client.post("/api/chat", json={"message": "second"})
+
+    # Nothing is kept in memory: the second chat is rebuilt from the database.
+    assert RecordingChat.built[0]["history"] == []
+    assert RecordingChat.built[1]["history"] == [
+        {"role": "user", "text": "first"},
+        {"role": "model", "text": "Echo: first"},
+    ]
+
+
+def test_chat_history_is_capped_and_cleared_on_logout(monkeypatch):
+    monkeypatch.setattr(config, "CHAT_HISTORY_MESSAGES", 3)
+    for i in range(4):
+        client_store.add_chat_message("b1", "user", f"q{i}")
+        client_store.add_chat_message("b1", "model", f"a{i}")
+    history = client_store.get_chat_history("b1", config.CHAT_HISTORY_MESSAGES, 3600)
+    assert [m["text"] for m in history] == ["a2", "q3", "a3"]
+
+    client_store.log_out_session("b1")
+    assert client_store.get_chat_history("b1", 30, 3600) == []
+
+
+def test_old_chat_messages_are_pruned(monkeypatch):
+    client_store.add_chat_message("b1", "user", "old")
+    monkeypatch.setattr(client_store, "_now", lambda: 10**10)
+    assert client_store.get_chat_history("b1", 30, 3600) == []
+    assert client_store.prune_chat_history(3600) == 1
+
+
+def test_history_sent_to_gemini_starts_with_a_user_turn():
+    contents = agent._to_contents([{"role": "model", "text": "a"}, {"role": "user", "text": "q"}])
+    assert [c.role for c in contents] == ["user"]

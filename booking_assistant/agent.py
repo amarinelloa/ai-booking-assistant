@@ -46,7 +46,7 @@ def _full_name(client: dict | None) -> str:
 
 def current_date() -> str:
     """Return today's date and weekday. Use it whenever you need to confirm what day it is."""
-    today = dt.date.today()
+    today = calendar_service.today()
     return f"Today is {calendar_service.WEEKDAYS[today.weekday()]}, {today.isoformat()}."
 
 
@@ -60,7 +60,7 @@ def check_availability(date: str) -> list[str]:
         day = dt.date.fromisoformat(date)
     except ValueError:
         return ["ERROR: invalid date. Use the YYYY-MM-DD format."]
-    if day < dt.date.today():
+    if day < calendar_service.today():
         return [f"ERROR: {date} is in the past."]
     if day.weekday() >= 5:
         return [f"We are closed on {calendar_service.WEEKDAYS[day.weekday()]}s."]
@@ -325,8 +325,18 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
     ]
 
 
-def create_chat(browser_sid: str = "terminal"):
-    """Start a Gemini chat session with the system prompt and all tools."""
+def _to_contents(history: list[dict]) -> list:
+    """Turn stored messages into Gemini contents. The history must start with a user turn."""
+    from google.genai import types
+
+    while history and history[0]["role"] != "user":
+        history = history[1:]
+    return [types.Content(role=m["role"], parts=[types.Part(text=m["text"])]) for m in history]
+
+
+def create_chat(browser_sid: str = "terminal", history: list[dict] | None = None):
+    """Build a Gemini chat for this browser: a fresh system prompt (today's date,
+    logged-in client), all tools, and the earlier messages of the conversation."""
     from google.genai import types
 
     client_sid = client_store.get_session_client_sid(browser_sid) or browser_sid
@@ -339,14 +349,32 @@ def create_chat(browser_sid: str = "terminal"):
         tools=tools,
         automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=10),
     )
-    return _get_genai_client().chats.create(model=config.GEMINI_MODEL, config=chat_config)
+    return _get_genai_client().chats.create(
+        model=config.GEMINI_MODEL, config=chat_config, history=_to_contents(history or [])
+    )
+
+
+def reply(browser_sid: str, message: str) -> str:
+    """Answer one message, with the conversation so far loaded from the database.
+
+    The chat is rebuilt for every message, so the server keeps nothing in memory:
+    conversations survive restarts and work with several server processes, and the
+    system prompt is always current (the date, and whether the client is logged in).
+    """
+    max_age = config.CHAT_RETENTION_HOURS * 3600
+    history = client_store.get_chat_history(browser_sid, config.CHAT_HISTORY_MESSAGES, max_age)
+    chat = create_chat(browser_sid, history)
+    answer = calendar_service.fix_weekdays(chat.send_message(message).text or "")
+    client_store.add_chat_message(browser_sid, "user", message)
+    client_store.add_chat_message(browser_sid, "model", answer)
+    return answer
 
 
 def run_terminal_chat() -> None:
     """Chat with the assistant in the terminal (handy for testing prompts)."""
     client_store.init_db()
     client_store.ensure_session("terminal")
-    chat = create_chat("terminal")
+    client_store.clear_chat_history("terminal")
     print("Booking assistant ready. Type 'exit' to quit.\n")
     while True:
         message = input("You: ").strip()
@@ -354,8 +382,7 @@ def run_terminal_chat() -> None:
             print("Assistant: Goodbye!")
             break
         if message:
-            reply = chat.send_message(message).text or ""
-            print(f"Assistant: {calendar_service.fix_weekdays(reply)}\n")
+            print(f"Assistant: {reply('terminal', message)}\n")
 
 
 if __name__ == "__main__":

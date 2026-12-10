@@ -70,4 +70,7 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")  # empty = admin panel disabled
 # --- Chat rate limit ----------------------------------------------------------
 MAX_QUESTIONS = _int_env("MAX_QUESTIONS", 30)
 QUESTION_WINDOW_SECONDS = _int_env("QUESTION_WINDOW_SECONDS", 60 * 60)
+# Chat memory: how many past messages are sent to the model, and how long they are kept.
+CHAT_HISTORY_MESSAGES = _int_env("CHAT_HISTORY_MESSAGES", 30)
+CHAT_RETENTION_HOURS = _int_env("CHAT_RETENTION_HOURS", 24)
 LIMIT_MESSAGE = f"You have reached the limit of {MAX_QUESTIONS} questions per hour. Please wait a while and try again."

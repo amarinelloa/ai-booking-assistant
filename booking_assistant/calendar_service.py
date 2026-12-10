@@ -123,6 +123,11 @@ def _event_range(event: dict) -> tuple[dt.datetime, dt.datetime]:
     return parse(event["start"]), parse(event["end"])
 
 
+def today() -> dt.date:
+    """Today's date in the business timezone (not the server's)."""
+    return dt.datetime.now(TZ).date()
+
+
 def is_valid_date(value: object) -> bool:
     """True for a real calendar date in YYYY-MM-DD format."""
     try:
