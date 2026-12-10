@@ -118,6 +118,7 @@ booking_assistant/
 ├── web.py                      Flask routes: pages + JSON API
 ├── admin.py                    Admin panel (/admin)
 ├── admin_cli.py                Admin command-line tool
+├── csrf.py                     CSRF tokens for the admin forms
 ├── bookings.py                 Book / cancel / reschedule workflows
 ├── calendar_service.py         Google Calendar + opening hours + date helpers
 ├── client_store.py             SQLite: clients, bookings, sessions, rate limit
@@ -137,7 +138,7 @@ docs/                           Architecture, Google setup, example conversation
 
 ```bash
 pip install -r requirements-dev.txt
-pytest           # 70 tests, run offline with a fake calendar and a temporary database
+pytest           # 75 tests, run offline with a fake calendar and a temporary database
 ruff check .     # lint
 ruff format .    # format
 ```

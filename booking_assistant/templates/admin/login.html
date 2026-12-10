@@ -90,6 +90,7 @@
 </head>
 <body>
     <form class="card" method="post" action="{{ url_for('admin.login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <h1>Admin panel</h1>
         <p>{{ business_name }} · manage clients, profiles and limits.</p>
 

@@ -52,6 +52,7 @@ current data. Logging out deletes the conversation, and messages older than
 | `email_service.py` | Email bodies, `.ics` invites, SMTP | Gmail |
 | `tasks_service.py` | Staff follow-up tasks | Google Tasks |
 | `admin.py`, `admin_cli.py` | Administration | client_store |
+| `csrf.py` | CSRF tokens for the admin forms | Flask session |
 
 Dependencies point one way: `web` → `agent` → services → `client_store`/APIs.
 The services know nothing about Flask or Gemini, which is what makes them

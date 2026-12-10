@@ -13,9 +13,19 @@ from pathlib import Path
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
-from booking_assistant import client_store, config, knowledge_base
+from booking_assistant import client_store, config, csrf, knowledge_base
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+
+@admin_bp.before_request
+def _admin_enabled():
+    """With no ADMIN_PASSWORD the panel doesn't exist: every URL is a 404."""
+    if not config.ADMIN_PASSWORD:
+        abort(404)
+
+
+csrf.protect(admin_bp)  # runs after the check above
 
 PROFILE_TEMPLATE = "_template.md"
 

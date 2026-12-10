@@ -1,9 +1,20 @@
 import datetime as dt
+import re
 
 import pytest
 
 from booking_assistant import agent, client_store, config
 from booking_assistant.web import create_app
+
+
+def csrf_token(client) -> str:
+    """Load the login page, as a browser would, and read the token from the form."""
+    page = client.get("/admin/login").get_data(as_text=True)
+    return re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+
+
+def admin_post(client, url, data=None, **kwargs):
+    return client.post(url, data={**(data or {}), "csrf_token": csrf_token(client)}, **kwargs)
 
 
 def next_wednesday() -> str:
@@ -70,10 +81,10 @@ def test_admin_can_create_a_client(client, admin_password, tmp_path, monkeypatch
     from booking_assistant import knowledge_base
 
     monkeypatch.setattr(knowledge_base, "PROFILES_DIR", tmp_path)
-    assert client.post("/admin/login", data={"password": "wrong"}).status_code == 200
-    assert client.post("/admin/login", data={"password": admin_password}).status_code == 302
+    assert admin_post(client, "/admin/login", data={"password": "wrong"}).status_code == 200
+    assert admin_post(client, "/admin/login", data={"password": admin_password}).status_code == 302
 
-    client.post("/admin/clients", data={"first_name": "Alex", "last_name": "Smith", "password": "pw123456"})
+    admin_post(client, "/admin/clients", data={"first_name": "Alex", "last_name": "Smith", "password": "pw123456"})
     created = client_store.get_client_by_user_number("U000001")
     assert created["client_type"] == "registered"
     assert client_store.authenticate("U000001", "pw123456")
@@ -99,7 +110,7 @@ def test_apis_reject_wrong_json_types(client, fake_calendar):
 
 
 def test_admin_login_with_non_ascii_password(client, admin_password):
-    assert client.post("/admin/login", data={"password": "contraseña"}).status_code == 200
+    assert admin_post(client, "/admin/login", data={"password": "contraseña"}).status_code == 200
 
 
 class RecordingChat:
@@ -154,11 +165,13 @@ def test_history_sent_to_gemini_starts_with_a_user_turn():
 
 def test_admin_login_locks_after_five_wrong_passwords(client, admin_password):
     for _ in range(5):
-        assert client.post("/admin/login", data={"password": "wrong"}).status_code == 200
-    locked = client.post("/admin/login", data={"password": admin_password})
+        assert admin_post(client, "/admin/login", data={"password": "wrong"}).status_code == 200
+    locked = admin_post(client, "/admin/login", data={"password": admin_password})
     assert locked.status_code == 429
     assert "Too many wrong passwords" in locked.get_data(as_text=True)
-    other_ip = client.post("/admin/login", data={"password": admin_password}, environ_base={"REMOTE_ADDR": "10.0.0.9"})
+    other_ip = admin_post(
+        client, "/admin/login", data={"password": admin_password}, environ_base={"REMOTE_ADDR": "10.0.0.9"}
+    )
     assert other_ip.status_code == 302
 
 
@@ -174,3 +187,51 @@ def test_book_api_requires_and_saves_contact(client, fake_calendar):
 
     # Next time the saved number is enough.
     assert client.post("/api/book", json={**slot, "time": "12:00"}).get_json()["ok"] is True
+
+
+def test_admin_forms_without_a_valid_csrf_token_are_refused(client, admin_password, tmp_path, monkeypatch):
+    from booking_assistant import knowledge_base
+
+    monkeypatch.setattr(knowledge_base, "PROFILES_DIR", tmp_path)
+    assert admin_post(client, "/admin/login", {"password": admin_password}).status_code == 302
+
+    # A forged form from another site: right session cookie, but no token or a guessed one.
+    forged = {"first_name": "Mallory", "password": "hacked123"}
+    assert client.post("/admin/clients", data=forged).status_code == 400
+    assert client.post("/admin/clients", data={**forged, "csrf_token": "guess"}).status_code == 400
+    assert client_store.get_client_by_user_number("U000001") is None
+
+    # The real form, with the token from the page, works.
+    page = client.get("/admin/").get_data(as_text=True)
+    token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+    assert client.post("/admin/clients", data={**forged, "csrf_token": token}).status_code == 302
+    assert client_store.get_client_by_user_number("U000001") is not None
+
+
+def test_every_admin_post_form_carries_a_token(client, admin_password):
+    admin_post(client, "/admin/login", {"password": admin_password})
+    client_store.save_client("lead-sid", first_name="Lee", phone="+1 555 0100")
+    client_store.save_client("reg-sid", first_name="Reg")
+    number = client_store.set_client_password("reg-sid", "pw123456")["user_number"]
+    page = client.get(f"/admin/?client={number}").get_data(as_text=True)
+    forms = re.findall(r'<form[^>]*method="post"[^>]*>\s*<input type="hidden" name="csrf_token"', page)
+    assert len(forms) == page.count('method="post"') >= 6
+
+
+def test_disabled_admin_is_a_404_even_for_posts(client, monkeypatch):
+    monkeypatch.setattr(config, "ADMIN_PASSWORD", "")
+    assert client.post("/admin/clients", data={}).status_code == 404
+
+
+def test_public_apis_ignore_cross_site_form_posts(client, fake_calendar):
+    """An HTML form on another site can only send form data, never JSON, so it gets nowhere."""
+    form = {"date": next_wednesday(), "time": "09:00", "name": "Sam", "contact": "sam@example.com"}
+    assert client.post("/api/book", data=form).status_code == 400
+    assert client.post("/api/chat", data={"message": "hi"}).status_code == 400
+    assert fake_calendar.events == {}
+
+
+def test_session_cookie_is_same_site_lax(client):
+    client.get("/")
+    cookie = client.get_cookie("session")
+    assert cookie is not None and cookie.same_site == "Lax" and cookie.http_only

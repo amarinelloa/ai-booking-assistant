@@ -159,6 +159,7 @@
         <div class="topbar">
             <h1>Admin panel · {{ business_name }}</h1>
             <form method="post" action="{{ url_for('admin.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="btn" type="submit">Log out</button>
             </form>
         </div>
@@ -185,6 +186,7 @@
                 <div id="new-client-panel" style="display:none;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#f9f5ee;">
                     <h3 style="margin:0 0 10px;font-size:1rem;">New client</h3>
                     <form method="post" action="{{ url_for('admin.create_client') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="q" value="{{ q }}">
                         <div class="row">
                             <input type="text" name="first_name" placeholder="First name">
@@ -240,10 +242,12 @@
                     <div style="display:inline-block;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:6px;padding:4px 10px;font-size:0.85em;margin:6px 0;">Lead: not a registered client yet</div>
                     <div class="actions" style="margin-top:10px;">
                         <form method="post" action="{{ url_for('admin.register_lead', sid=c.sid) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="q" value="{{ q }}">
                             <button class="btn" type="submit" onclick="return confirm('Make this lead a registered client?')">Register as client</button>
                         </form>
                         <form method="post" action="{{ url_for('admin.delete_lead', sid=c.sid) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="q" value="{{ q }}">
                             <button class="btn btn-danger" type="submit" onclick="return confirm('Delete this lead permanently?')">Delete lead</button>
                         </form>
@@ -255,6 +259,7 @@
                     <section class="section">
                         <h3 style="margin:0 0 10px;">Contact details</h3>
                         <form method="post" action="{{ url_for('admin.update_client', user_number=c.user_number) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="q" value="{{ q }}">
                             <div class="row">
                                 <input type="text" name="first_name" value="{{ c.first_name or '' }}" placeholder="First name">
@@ -273,6 +278,7 @@
                     <section class="section">
                         <h3 style="margin:0 0 10px;">Password and limits</h3>
                         <form method="post" action="{{ url_for('admin.set_password', user_number=c.user_number) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="q" value="{{ q }}">
                             <div class="row">
                                 <input type="password" name="password" placeholder="New password" autocomplete="new-password" required>
@@ -281,6 +287,7 @@
                         </form>
 
                         <form method="post" action="{{ url_for('admin.set_questions', user_number=c.user_number) }}" style="margin-top:10px;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="q" value="{{ q }}">
                             <div class="row">
                                 <input type="number" name="count" min="0" value="{{ summary.recent_questions }}">
@@ -320,6 +327,7 @@
                         <h3 style="margin:0 0 8px;">Client notes (Markdown)</h3>
                         <div class="muted" style="margin-bottom:8px;">File: knowledge_base/profiles/{{ profile_name }}</div>
                         <form method="post" action="{{ url_for('admin.save_profile', user_number=c.user_number) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="q" value="{{ q }}">
                             <textarea name="profile_text" spellcheck="false">{{ profile_text }}</textarea>
                             <div style="margin-top:10px;">

@@ -19,7 +19,7 @@ import uuid
 
 from flask import Flask, jsonify, make_response, render_template, request, session
 
-from booking_assistant import agent, bookings, calendar_service, client_store, config
+from booking_assistant import agent, bookings, calendar_service, client_store, config, csrf
 from booking_assistant.admin import admin_bp
 
 log = logging.getLogger(__name__)
@@ -63,6 +63,9 @@ def _render_page(template: str):
 def create_app() -> Flask:
     app = Flask(__name__)
     app.secret_key = config.FLASK_SECRET_KEY
+    # The browser doesn't send the session cookie on cross-site POSTs (a second layer next to CSRF tokens).
+    app.config.update(SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_HTTPONLY=True)
+    app.jinja_env.globals["csrf_token"] = csrf.get_token
     if config.BEHIND_PROXY:
         from werkzeug.middleware.proxy_fix import ProxyFix
 
