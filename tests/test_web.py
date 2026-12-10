@@ -150,3 +150,13 @@ def test_old_chat_messages_are_pruned(monkeypatch):
 def test_history_sent_to_gemini_starts_with_a_user_turn():
     contents = agent._to_contents([{"role": "model", "text": "a"}, {"role": "user", "text": "q"}])
     assert [c.role for c in contents] == ["user"]
+
+
+def test_admin_login_locks_after_five_wrong_passwords(client, admin_password):
+    for _ in range(5):
+        assert client.post("/admin/login", data={"password": "wrong"}).status_code == 200
+    locked = client.post("/admin/login", data={"password": admin_password})
+    assert locked.status_code == 429
+    assert "Too many wrong passwords" in locked.get_data(as_text=True)
+    other_ip = client.post("/admin/login", data={"password": admin_password}, environ_base={"REMOTE_ADDR": "10.0.0.9"})
+    assert other_ip.status_code == 302

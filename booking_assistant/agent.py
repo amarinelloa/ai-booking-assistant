@@ -132,14 +132,31 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
         if not password:
             return "ERROR: a password is required. [input:password]"
 
-        number = user_number or client_store.get_pending_user_number(browser_sid)
-        if number:
-            client_store.set_pending_user_number(browser_sid, number)
-            client = client_store.authenticate(number, password)
-        else:
-            client = client_store.verify_client_password(browser_sid, password)
+        known = client_store.get_client(browser_sid) or {}
+        number = (
+            user_number
+            or client_store.get_pending_user_number(browser_sid)
+            or (known.get("user_number") if known.get("password_hash") else None)
+        )
+        if not number:
+            return "ERROR: ask for the user number first."
+        client_store.set_pending_user_number(browser_sid, number)
+
+        # Lock the user number, not the browser: a new browser must not reset the count.
+        lock_key = f"client:{number}"
+        window = config.LOGIN_LOCK_MINUTES * 60
+        wait = client_store.lockout_seconds_left(lock_key, config.LOGIN_MAX_ATTEMPTS, window)
+        if wait:
+            minutes = -(-wait // 60)
+            return (
+                f"ERROR: too many wrong passwords. This account is locked for {minutes} more minute(s). "
+                "Ask the client to try again later. Do not ask for the password now."
+            )
+        client = client_store.authenticate(number, password)
         if not client:
+            client_store.record_login_failure(lock_key, window)
             return "ERROR: wrong user number or password. Ask for the password again. [input:password]"
+        client_store.clear_login_failures(lock_key)
 
         client_sid = str(client["sid"])
         client_store.set_session_client(browser_sid, client_sid)

@@ -14,6 +14,9 @@ instead. I'll reply as soon as I can.
 
 - Passwords are hashed with PBKDF2-SHA256 (200,000 iterations, random salt).
 - The admin panel is disabled unless `ADMIN_PASSWORD` is set.
+- After 5 wrong passwords in 15 minutes, chat login is locked for that user number and
+  admin login for that IP address (`LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCK_MINUTES`). Behind a
+  reverse proxy, set `BEHIND_PROXY=1` so the real visitor IP is used.
 - Private tools (bookings, profile) refuse to run until the client logs in.
 - Profile files are read only from `knowledge_base/profiles/`, and path traversal is blocked.
 - Bot replies are HTML-escaped in the browser before formatting.

@@ -124,3 +124,37 @@ def test_booking_for_someone_else_keeps_the_clients_own_name(tools, registered_c
 
 def test_book_appointment_rejects_invalid_dates(tools, fake_calendar):
     assert "invalid date" in tools["book_appointment"]("next friday", "10:00", "Sam")
+
+
+def test_chat_login_locks_after_five_wrong_passwords(tools, registered_client, monkeypatch):
+    number = registered_client["user_number"]
+    for _ in range(5):
+        assert "wrong user number or password" in tools["log_in"](password="nope", user_number=number)
+
+    # Even the right password is refused while locked, and nothing is checked.
+    locked = tools["log_in"](password="demo1234", user_number=number)
+    assert "locked for 15 more minute(s)" in locked
+    assert client_store.get_session_client_sid(BROWSER) is None
+
+    # A new browser does not reset the count: the lock is on the user number.
+    other = {f.__name__: f for f in agent.build_session_tools("another-browser")}
+    assert "locked" in other["log_in"](password="demo1234", user_number=number)
+
+    later = client_store._now() + 15 * 60 + 1
+    monkeypatch.setattr(client_store, "_now", lambda: later)
+    assert tools["log_in"](password="demo1234", user_number=number).startswith("SUCCESS")
+
+
+def test_successful_login_resets_the_failure_count(tools, registered_client):
+    number = registered_client["user_number"]
+    for _ in range(4):
+        tools["log_in"](password="nope", user_number=number)
+    assert tools["log_in"](password="demo1234", user_number=number).startswith("SUCCESS")
+    tools["log_out"]()
+    for _ in range(4):
+        tools["log_in"](password="nope", user_number=number)
+    assert tools["log_in"](password="demo1234", user_number=number).startswith("SUCCESS")
+
+
+def test_password_without_user_number_asks_for_it(tools):
+    assert "user number first" in tools["log_in"](password="demo1234")

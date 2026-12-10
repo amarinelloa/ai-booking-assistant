@@ -21,7 +21,6 @@ def test_passwords_are_hashed_and_checked():
     assert client["client_type"] == "registered"
     assert client_store.authenticate("u000001", "s3cret")["sid"] == "sid-1"
     assert client_store.authenticate("U000001", "wrong") is None
-    assert client_store.verify_client_password("sid-1", "s3cret") is not None
 
 
 def test_bookings_lifecycle():
@@ -82,3 +81,22 @@ def test_only_leads_can_be_deleted():
     assert client_store.delete_lead("client") is False
     assert client_store.delete_lead("lead") is True
     assert client_store.get_client("lead") is None
+
+
+def test_lockout_after_too_many_failures(monkeypatch):
+    clock = [1_000_000]
+    monkeypatch.setattr(client_store, "_now", lambda: clock[0])
+    for _ in range(4):
+        client_store.record_login_failure("client:U000001", 900)
+    assert client_store.lockout_seconds_left("client:U000001", 5, 900) == 0
+
+    client_store.record_login_failure("client:U000001", 900)
+    assert client_store.lockout_seconds_left("client:U000001", 5, 900) == 900
+    assert client_store.lockout_seconds_left("client:U000002", 5, 900) == 0  # other keys are not affected
+
+    clock[0] += 901  # the lock ends by itself
+    assert client_store.lockout_seconds_left("client:U000001", 5, 900) == 0
+
+    client_store.record_login_failure("client:U000001", 900)
+    client_store.clear_login_failures("client:U000001")
+    assert client_store.lockout_seconds_left("client:U000001", 1, 900) == 0

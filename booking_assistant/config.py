@@ -71,6 +71,12 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")  # empty = admin panel disabled
 MAX_QUESTIONS = _int_env("MAX_QUESTIONS", 30)
 QUESTION_WINDOW_SECONDS = _int_env("QUESTION_WINDOW_SECONDS", 60 * 60)
 # Chat memory: how many past messages are sent to the model, and how long they are kept.
+# Password lockout: after this many wrong passwords, wait this many minutes.
+LOGIN_MAX_ATTEMPTS = _int_env("LOGIN_MAX_ATTEMPTS", 5)
+LOGIN_LOCK_MINUTES = _int_env("LOGIN_LOCK_MINUTES", 15)
+# Set to 1 when the app runs behind one reverse proxy (Render, Cloud Run, nginx),
+# so the admin lockout sees the visitor's IP address instead of the proxy's.
+BEHIND_PROXY = _int_env("BEHIND_PROXY", 0) == 1
 CHAT_HISTORY_MESSAGES = _int_env("CHAT_HISTORY_MESSAGES", 30)
 CHAT_RETENTION_HOURS = _int_env("CHAT_RETENTION_HOURS", 24)
 LIMIT_MESSAGE = f"You have reached the limit of {MAX_QUESTIONS} questions per hour. Please wait a while and try again."

@@ -85,9 +85,18 @@ def login():
     if not config.ADMIN_PASSWORD:
         abort(404)
     if request.method == "POST":
+        lock_key = f"admin:{request.remote_addr}"
+        window = config.LOGIN_LOCK_MINUTES * 60
+        wait = client_store.lockout_seconds_left(lock_key, config.LOGIN_MAX_ATTEMPTS, window)
+        if wait:
+            flash(f"Too many wrong passwords. Try again in {-(-wait // 60)} minute(s).", "error")
+            return render_template("admin/login.html", business_name=config.BUSINESS_NAME), 429
         if hmac.compare_digest(_form("password").encode(), config.ADMIN_PASSWORD.encode()):
+            client_store.clear_login_failures(lock_key)
+            session.clear()  # a fresh session on login
             session["admin"] = True
             return redirect(url_for("admin.dashboard"))
+        client_store.record_login_failure(lock_key, window)
         flash("Wrong password.", "error")
     return render_template("admin/login.html", business_name=config.BUSINESS_NAME)
 

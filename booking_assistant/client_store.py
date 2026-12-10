@@ -111,6 +111,13 @@ def init_db() -> None:
             );
             CREATE INDEX IF NOT EXISTS idx_chat_messages_sid ON chat_messages(browser_sid, id);
             CREATE INDEX IF NOT EXISTS idx_chat_messages_ts ON chat_messages(ts);
+
+            CREATE TABLE IF NOT EXISTS login_failures (
+                id  INTEGER PRIMARY KEY AUTOINCREMENT,
+                key TEXT NOT NULL,
+                ts  INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_login_failures_key_ts ON login_failures(key, ts);
             """
         )
 
@@ -211,14 +218,6 @@ def set_client_password(sid: str, password: str) -> dict:
     client = save_client(sid, password_hash=hash_password(password))
     mark_client_registered(sid)
     return get_client(sid) or client
-
-
-def verify_client_password(sid: str, password: str) -> dict | None:
-    """Return the client if `password` is correct for this sid."""
-    client = get_client(sid)
-    if not client or not _password_matches(client.get("password_hash"), password):
-        return None
-    return client
 
 
 def authenticate(user_number: str, password: str) -> dict | None:
@@ -454,6 +453,37 @@ def prune_chat_history(max_age_seconds: int) -> int:
     """Delete messages older than `max_age_seconds`. Returns how many were deleted."""
     with _connect() as con:
         return con.execute("DELETE FROM chat_messages WHERE ts < ?", (_now() - max_age_seconds,)).rowcount
+
+
+# --- Password lockout -------------------------------------------------------------
+# `key` says what is being protected, e.g. "client:U000001" or "admin:203.0.113.7".
+
+
+def lockout_seconds_left(key: str, max_attempts: int, window_seconds: int) -> int:
+    """Seconds until `key` may try again, or 0 if it is not locked.
+
+    Locked means `max_attempts` failures within the last `window_seconds`; it
+    unlocks when the oldest of those failures is older than the window.
+    """
+    with _connect() as con:
+        rows = con.execute(
+            "SELECT ts FROM login_failures WHERE key = ? AND ts >= ? ORDER BY ts DESC LIMIT ?",
+            (key, _now() - window_seconds, max_attempts),
+        ).fetchall()
+    if len(rows) < max_attempts:
+        return 0
+    return max(1, rows[-1]["ts"] + window_seconds - _now())
+
+
+def record_login_failure(key: str, window_seconds: int) -> None:
+    with _connect() as con:
+        con.execute("DELETE FROM login_failures WHERE ts < ?", (_now() - window_seconds,))
+        con.execute("INSERT INTO login_failures (key, ts) VALUES (?, ?)", (key, _now()))
+
+
+def clear_login_failures(key: str) -> None:
+    with _connect() as con:
+        con.execute("DELETE FROM login_failures WHERE key = ?", (key,))
 
 
 # --- Rate limit -----------------------------------------------------------------

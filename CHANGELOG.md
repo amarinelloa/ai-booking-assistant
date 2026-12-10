@@ -10,6 +10,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   restarts, work with several server processes, and old ones are deleted. The
   system prompt is rebuilt for every message, so the date and login state are always current.
 - Logging out deletes the conversation from the server.
+- Password lockout: after 5 wrong passwords in 15 minutes, chat login is locked for
+  that user number and admin login for that IP address. New `BEHIND_PROXY` setting.
+- Admin login starts a fresh session.
 - "Today" is computed in the business timezone, not the server's.
 - The demo is now a neutral consulting business instead of a hearing-care clinic.
 - `CLINIC_NAME` / `CLINIC_ADDRESS` are renamed to `BUSINESS_NAME` / `BUSINESS_ADDRESS`.

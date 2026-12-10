@@ -72,6 +72,12 @@ sessions:  browser_sid ──► client_sid ──► clients / bookings
                         └─► pending_user_number (between "U000001" and the password)
 ```
 
+Wrong passwords are counted in the `login_failures` table. After
+`LOGIN_MAX_ATTEMPTS` failures within `LOGIN_LOCK_MINUTES`, the **user number**
+is locked (not the browser, so opening a new browser doesn't help), and while
+it is locked the password isn't even checked. A successful login resets the
+count. The admin login uses the same table, keyed by IP address.
+
 Login takes two chat messages (user number, then password). The pending
 number is stored server-side, so the model doesn't have to remember it.
 

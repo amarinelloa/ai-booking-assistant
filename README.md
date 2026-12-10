@@ -25,7 +25,7 @@ appointment-based business.
 | 💬 **Conversational booking** | "Do you have anything next Wednesday afternoon?" The agent checks the real calendar, offers free times as buttons and books the one you pick. |
 | 🔁 **Reschedule and cancel** | Clients can manage existing appointments, always with an explicit confirmation step. |
 | 📚 **Knowledge base** | Services, prices, FAQ and policies live in plain Markdown files. The agent searches them before answering, so it doesn't make up prices. |
-| 🔐 **Private area** | Clients log in with a user number and password (PBKDF2-hashed) to see their bookings and their private notes. Private data stays hidden until they log in. |
+| 🔐 **Private area** | Clients log in with a user number and password (PBKDF2-hashed, locked after 5 wrong tries) to see their bookings and their private notes. Private data stays hidden until they log in. |
 | ✉️ **Confirmation emails** | HTML emails with an `.ics` invite that adds, updates or removes the appointment in any calendar app. |
 | 🙋 **Human handover** | When the bot can't help, it can create a follow-up task for the team in Google Tasks, with a summary of the conversation. |
 | 🛠️ **Admin panel** | Create clients, set passwords, edit client notes and manage rate limits at `/admin`. A command-line version is included too. |
@@ -100,6 +100,8 @@ commented list.
 | `FLASK_SECRET_KEY` | in production | Signs the session cookie |
 | `ADMIN_PASSWORD` | for `/admin` | The admin panel is disabled while this is empty |
 | `MAX_QUESTIONS`, `QUESTION_WINDOW_SECONDS` | | Chat rate limit per client |
+| `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCK_MINUTES` | | Password lockout for chat and admin login (5 tries, 15 min) |
+| `BEHIND_PROXY` | when hosted | `1` behind one reverse proxy, so the admin lockout sees real IPs |
 | `CHAT_HISTORY_MESSAGES`, `CHAT_RETENTION_HOURS` | | Past messages sent to the model (30), and how long they are kept (24 h) |
 
 To adapt the bot to your own business, edit the Markdown files in
@@ -135,7 +137,7 @@ docs/                           Architecture, Google setup, example conversation
 
 ```bash
 pip install -r requirements-dev.txt
-pytest           # 55 tests, run offline with a fake calendar and a temporary database
+pytest           # 60 tests, run offline with a fake calendar and a temporary database
 ruff check .     # lint
 ruff format .    # format
 ```

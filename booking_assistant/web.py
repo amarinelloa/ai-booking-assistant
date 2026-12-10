@@ -63,6 +63,10 @@ def _render_page(template: str):
 def create_app() -> Flask:
     app = Flask(__name__)
     app.secret_key = config.FLASK_SECRET_KEY
+    if config.BEHIND_PROXY:
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)  # type: ignore[method-assign]
     app.register_blueprint(admin_bp)
     client_store.init_db()
     client_store.prune_chat_history(config.CHAT_RETENTION_HOURS * 3600)
