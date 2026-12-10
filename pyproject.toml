@@ -1,0 +1,19 @@
+[project]
+name = "ai-booking-assistant"
+version = "1.0.0"
+description = "A Gemini-powered chatbot that books, moves and cancels appointments in Google Calendar."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

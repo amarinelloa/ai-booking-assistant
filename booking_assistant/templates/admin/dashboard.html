@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin · Clients</title>
+    <style>
+        :root {
+            --bg: #f3eee4;
+            --surface: #fffdf8;
+            --line: #ddd3c4;
+            --ink: #1f2a26;
+            --soft: #5e6a64;
+            --accent: #245245;
+            --accent-2: #3b7966;
+            --danger: #b64e43;
+            --ok: #2f6c58;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: linear-gradient(145deg, #f8f3eb 0%, var(--bg) 50%, #ece3d6 100%);
+            color: var(--ink);
+            font-family: "Avenir Next", "Segoe UI", sans-serif;
+            min-height: 100vh;
+        }
+        .wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.6rem;
+        }
+        .topbar form { margin: 0; }
+        .btn {
+            border: 0;
+            border-radius: 999px;
+            padding: 10px 14px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 18px;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 8px 24px rgba(36, 82, 69, 0.08);
+        }
+        .search {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        input {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+        .clients-list {
+            max-height: 70vh;
+            overflow: auto;
+            border-top: 1px solid #eee5d8;
+            margin-top: 12px;
+        }
+        .client-item {
+            display: block;
+            padding: 12px 8px;
+            border-bottom: 1px solid #efe6d9;
+            color: inherit;
+            text-decoration: none;
+        }
+        .client-item:hover { background: #f9f5ed; }
+        .client-item.active { background: #e9f1ec; }
+        .muted { color: var(--soft); font-size: 0.9rem; }
+        .msg {
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 0.92rem;
+        }
+        .msg.error {
+            background: #f8e7e5;
+            color: var(--danger);
+            border: 1px solid #e8c4bf;
+        }
+        .msg.success {
+            background: #e5f3ec;
+            color: var(--ok);
+            border: 1px solid #bfe0d0;
+        }
+        .section {
+            border-top: 1px solid #eee5d8;
+            padding-top: 14px;
+            margin-top: 14px;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-danger {
+            background: var(--danger);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 0.92rem;
+        }
+        textarea {
+            width: 100%;
+            min-height: 360px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            background: #fff;
+            font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            resize: vertical;
+        }
+        th, td {
+            text-align: left;
+            padding: 8px 6px;
+            border-bottom: 1px solid #efe6d9;
+        }
+        @media (max-width: 980px) {
+            .grid { grid-template-columns: 1fr; }
+            .clients-list { max-height: 320px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <h1>Admin panel · {{ clinic_name }}</h1>
+            <form method="post" action="{{ url_for('admin.logout') }}">
+                <button class="btn" type="submit">Log out</button>
+            </form>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="msg {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="grid">
+            <aside class="card">
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+                    <form class="search" style="margin:0;flex:1;" method="get" action="{{ url_for('admin.dashboard') }}">
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" name="q" placeholder="Search by number, name, phone or email" value="{{ q }}">
+                            <button class="btn" type="submit">Search</button>
+                        </div>
+                    </form>
+                    <button class="btn" type="button" onclick="toggleNewClient(this)" title="New client"
+                            style="flex-shrink:0;width:38px;height:38px;padding:0;font-size:1.3rem;border-radius:50%;">+</button>
+                </div>
+
+                <div id="new-client-panel" style="display:none;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#f9f5ee;">
+                    <h3 style="margin:0 0 10px;font-size:1rem;">New client</h3>
+                    <form method="post" action="{{ url_for('admin.create_client') }}">
+                        <input type="hidden" name="q" value="{{ q }}">
+                        <div class="row">
+                            <input type="text" name="first_name" placeholder="First name">
+                            <input type="text" name="last_name" placeholder="Last name">
+                        </div>
+                        <div class="row" style="margin-top:8px;">
+                            <input type="text" name="phone" placeholder="Phone">
+                            <input type="email" name="email" placeholder="Email">
+                        </div>
+                        <div class="row" style="margin-top:8px;">
+                            <input type="password" name="password" placeholder="Password (optional)" autocomplete="new-password">
+                            <button class="btn" type="submit">Create</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="muted">Registered clients: {{ registered|length }}</div>
+                <div class="clients-list">
+                    {% for c in registered %}
+                        {% set name = ((c.first_name or '') ~ ' ' ~ (c.last_name or '')).strip() %}
+                        <a class="client-item {% if selected and c.sid == selected.sid %}active{% endif %}"
+                           href="{{ url_for('admin.dashboard', client=c.user_number, q=q or None) }}">
+                            <strong>{{ c.user_number }}</strong><br>
+                            {{ name or '(no name)' }}<br>
+                            <span class="muted">{{ c.phone or '-' }}</span>
+                        </a>
+                    {% else %}
+                        <div class="muted" style="padding: 10px 8px;">No registered clients yet.</div>
+                    {% endfor %}
+                </div>
+
+                {% if leads %}
+                <div class="muted" style="margin-top:14px;">Leads (chatted, no account): {{ leads|length }}</div>
+                <div class="clients-list" style="border-color: #f0c060;">
+                    {% for c in leads %}
+                        {% set name = ((c.first_name or '') ~ ' ' ~ (c.last_name or '')).strip() %}
+                        <a class="client-item {% if selected and c.sid == selected.sid %}active{% endif %}"
+                           href="{{ url_for('admin.dashboard', client=c.sid, q=q or None) }}" style="border-left: 3px solid #e6a817;">
+                            <span style="font-size:0.78em;color:#b7850f;">LEAD</span><br>
+                            {{ name or '(no name)' }}<br>
+                            <span class="muted">{{ c.phone or '-' }} · {{ c.email or '-' }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </aside>
+
+            <main class="card">
+                {% if summary %}
+                    {% set c = summary.client %}
+                    <h2 style="margin-top:0;">{{ c.user_number }} · {{ ((c.first_name or '') ~ ' ' ~ (c.last_name or '')).strip() or '(no name)' }}</h2>
+                    {% if c.client_type == 'lead' %}
+                    <div style="display:inline-block;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:6px;padding:4px 10px;font-size:0.85em;margin:6px 0;">Lead: not a registered client yet</div>
+                    <div class="actions" style="margin-top:10px;">
+                        <form method="post" action="{{ url_for('admin.register_lead', sid=c.sid) }}">
+                            <input type="hidden" name="q" value="{{ q }}">
+                            <button class="btn" type="submit" onclick="return confirm('Make this lead a registered client?')">Register as client</button>
+                        </form>
+                        <form method="post" action="{{ url_for('admin.delete_lead', sid=c.sid) }}">
+                            <input type="hidden" name="q" value="{{ q }}">
+                            <button class="btn btn-danger" type="submit" onclick="return confirm('Delete this lead permanently?')">Delete lead</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                    <div class="muted">Questions in the current window: {{ summary.recent_questions }} · Total: {{ summary.total_questions }}</div>
+
+                    {% if c.client_type == 'registered' %}
+                    <section class="section">
+                        <h3 style="margin:0 0 10px;">Contact details</h3>
+                        <form method="post" action="{{ url_for('admin.update_client', user_number=c.user_number) }}">
+                            <input type="hidden" name="q" value="{{ q }}">
+                            <div class="row">
+                                <input type="text" name="first_name" value="{{ c.first_name or '' }}" placeholder="First name">
+                                <input type="text" name="last_name" value="{{ c.last_name or '' }}" placeholder="Last name">
+                            </div>
+                            <div class="row" style="margin-top:8px;">
+                                <input type="text" name="phone" value="{{ c.phone or '' }}" placeholder="Phone">
+                                <input type="email" name="email" value="{{ c.email or '' }}" placeholder="Email">
+                            </div>
+                            <div style="margin-top:10px;">
+                                <button class="btn" type="submit">Save details</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="section">
+                        <h3 style="margin:0 0 10px;">Password and limits</h3>
+                        <form method="post" action="{{ url_for('admin.set_password', user_number=c.user_number) }}">
+                            <input type="hidden" name="q" value="{{ q }}">
+                            <div class="row">
+                                <input type="password" name="password" placeholder="New password" autocomplete="new-password" required>
+                                <button class="btn" type="submit">Set password</button>
+                            </div>
+                        </form>
+
+                        <form method="post" action="{{ url_for('admin.set_questions', user_number=c.user_number) }}" style="margin-top:10px;">
+                            <input type="hidden" name="q" value="{{ q }}">
+                            <div class="row">
+                                <input type="number" name="count" min="0" value="{{ summary.recent_questions }}">
+                                <button class="btn" type="submit" name="action" value="set">Set recent questions</button>
+                            </div>
+                            <button class="btn btn-danger" type="submit" name="action" value="clear" style="margin-top:10px;">Clear question history</button>
+                        </form>
+                    </section>
+                    {% endif %}
+
+                    <section class="section">
+                        <h3 style="margin:0 0 8px;">Bookings</h3>
+                        {% if summary.bookings %}
+                            <table>
+                                <thead>
+                                    <tr><th>ID</th><th>Date</th><th>Time</th><th>Status</th><th>Calendar event</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for b in summary.bookings %}
+                                        <tr>
+                                            <td>{{ b.id }}</td>
+                                            <td>{{ b.date }}</td>
+                                            <td>{{ b.time }}</td>
+                                            <td>{{ b.status }}</td>
+                                            <td>{{ b.event_id or '-' }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <div class="muted">No bookings.</div>
+                        {% endif %}
+                    </section>
+
+                    {% if c.client_type == 'registered' %}
+                    <section class="section">
+                        <h3 style="margin:0 0 8px;">Hearing profile (Markdown)</h3>
+                        <div class="muted" style="margin-bottom:8px;">File: knowledge_base/profiles/{{ profile_name }}</div>
+                        <form method="post" action="{{ url_for('admin.save_profile', user_number=c.user_number) }}">
+                            <input type="hidden" name="q" value="{{ q }}">
+                            <textarea name="profile_text" spellcheck="false">{{ profile_text }}</textarea>
+                            <div style="margin-top:10px;">
+                                <button class="btn" type="submit">Save profile</button>
+                            </div>
+                        </form>
+                    </section>
+                    {% endif %}
+                {% else %}
+                    <h2 style="margin-top:0;">Select a client</h2>
+                    <p class="muted">Pick a client from the list on the left to see and edit their details.</p>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+    <script>
+        function toggleNewClient(button) {
+            const panel = document.getElementById('new-client-panel');
+            const visible = panel.style.display !== 'none';
+            panel.style.display = visible ? 'none' : 'block';
+            button.textContent = visible ? '+' : '×';
+        }
+    </script>
+</body>
+</html>

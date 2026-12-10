@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ clinic_name }} · Availability</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green-deep: #0D0B0A;
+            --green-mid: #3C3C3C;
+            --green-soft: #F2F2F2;
+            --cream: #FFFFFF;
+            --cream-dark: #F2F2F2;
+            --busy: #DC2626;
+            --busy-bg: #FEE2E2;
+            --free: #0D0B0A;
+            --free-bg: #F2F2F2;
+            --accent: #41C0F0;
+            --accent-neon: #2BF2EB;
+            --accent-gradient-end: #37D2F4;
+            --text-dark: #0D0B0A;
+            --text-soft: #868686;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: radial-gradient(circle at top right, #ffffff 0%, #f2f2f2 56%, #ffffff 100%);
+            font-family: 'Ubuntu', sans-serif;
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        h1 {
+            font-family: 'Ubuntu', sans-serif;
+            color: var(--green-deep);
+            font-size: 2.4rem;
+            margin: 0 0 6px;
+            text-align: center;
+        }
+        .lead {
+            text-align: center;
+            color: var(--text-soft);
+            margin: 0 0 35px;
+        }
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(13, 11, 10, 0.12);
+        }
+
+        /* Day picker */
+        .day-tabs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            scrollbar-width: thin;
+        }
+        .day-tab {
+            flex: 0 0 auto;
+            min-width: 80px;
+            padding: 14px 12px;
+            background: var(--cream);
+            border: 2px solid transparent;
+            border-radius: 14px;
+            cursor: pointer;
+            text-align: center;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .day-tab:hover { border-color: var(--green-soft); }
+        .day-tab.active {
+            background: linear-gradient(135deg, var(--accent-neon), var(--accent-gradient-end));
+            color: var(--green-deep);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(13, 11, 10, 0.25);
+        }
+        .day-tab .dow {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.75;
+        }
+        .day-tab .dnum {
+            display: block;
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 3px;
+        }
+        .day-tab .month {
+            display: block;
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 25px;
+            font-size: 0.85rem;
+            color: var(--text-soft);
+        }
+        .legend span { display: inline-flex; align-items: center; gap: 8px; }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot.free { background: var(--free); }
+        .dot.busy { background: var(--busy); }
+
+        /* Slots */
+        .slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            min-height: 120px;
+        }
+        .slot {
+            padding: 16px 10px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+            border: 1.5px solid transparent;
+            transition: transform 0.15s;
+        }
+        .slot.free {
+            background: var(--free-bg);
+            color: var(--free);
+            border-color: var(--accent);
+            cursor: pointer;
+        }
+        .slot.free:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(13, 11, 10, 0.2);
+            background: linear-gradient(135deg, var(--accent-neon), var(--accent-gradient-end));
+            color: var(--green-deep);
+        }
+        .slot.free::after {
+            content: '✓ Free';
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 500;
+            margin-top: 4px;
+            opacity: 0.75;
+        }
+        .slot.busy {
+            background: var(--busy-bg);
+            color: var(--busy);
+            border-color: var(--busy);
+            opacity: 0.85;
+        }
+        .slot.busy::after {
+            content: '× Busy';
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 500;
+            margin-top: 4px;
+            opacity: 0.75;
+        }
+
+        .status {
+            text-align: center;
+            color: var(--text-soft);
+            padding: 30px;
+            font-style: italic;
+        }
+        .error { color: var(--busy); }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--green-deep);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .back-link:hover { color: var(--accent); }
+
+        /* Spinner */
+        .spinner {
+            width: 28px; height: 28px;
+            border: 3px solid var(--green-soft);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 600px) {
+            .container { padding: 25px 18px; }
+            h1 { font-size: 1.8rem; }
+        }
+
+        /* ---------- BOOKING DIALOG ---------- */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(13, 11, 10, 0.55);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-backdrop.active { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal {
+            background: white;
+            border-radius: 22px;
+            padding: 35px 30px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+            animation: modalIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.85) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal h2 {
+            font-family: 'Ubuntu', sans-serif;
+            color: var(--green-deep);
+            margin: 0 0 8px;
+            font-size: 1.5rem;
+        }
+        .modal .when {
+            color: var(--text-soft);
+            margin: 0 0 22px;
+            font-size: 0.95rem;
+        }
+        .modal label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--green-deep);
+            margin-bottom: 8px;
+        }
+        .modal input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #E5E0D5;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: var(--cream);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .modal input:focus { border-color: var(--green-mid); }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+            justify-content: flex-end;
+        }
+        .modal button {
+            padding: 11px 22px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+        .btn-cancel {
+            background: transparent;
+            color: var(--text-soft);
+        }
+        .btn-cancel:hover { color: var(--text-dark); }
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--accent-neon), var(--accent-gradient-end));
+            color: var(--green-deep);
+        }
+        .btn-confirm:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+        .btn-confirm:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .modal-msg {
+            margin-top: 12px;
+            font-size: 0.88rem;
+            min-height: 18px;
+        }
+        .modal-msg.error { color: var(--busy); }
+        .modal-msg.success { color: var(--green-deep); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('index') }}" class="back-link" style="text-decoration:none;">← Back to home</a>
+        <h1>{{ clinic_name }} · Availability</h1>
+        <p class="lead">Pick a day to see free times for a hearing check or hearing-aid appointment.</p>
+
+        <div class="day-tabs" id="day-tabs"></div>
+
+        <div class="legend">
+            <span><span class="dot free"></span> Free</span>
+            <span><span class="dot busy"></span> Busy</span>
+        </div>
+
+        <div id="slots-container">
+            <div class="status">Pick a day.</div>
+        </div>
+    </div>
+
+    <!-- Booking dialog -->
+    <div class="modal-backdrop" id="modal">
+        <div class="modal">
+            <h2>Book your appointment</h2>
+            <p class="when" id="modal-when">—</p>
+            <label for="modal-name">Full name</label>
+            <input type="text" id="modal-name" placeholder="e.g. Alex Smith" maxlength="80">
+            <div class="modal-msg" id="modal-msg"></div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-confirm" id="btn-confirm" onclick="confirmBooking()">Confirm booking</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        const tabsEl = document.getElementById('day-tabs');
+        const slotsEl = document.getElementById('slots-container');
+
+        const pad = (n) => n.toString().padStart(2, '0');
+        const toIsoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+        // One tab per day for the next 14 days.
+        function buildDayTabs() {
+            const today = new Date();
+            for (let i = 0; i < 14; i++) {
+                const d = new Date(today);
+                d.setDate(today.getDate() + i);
+
+                const tab = document.createElement('button');
+                tab.className = 'day-tab';
+                tab.dataset.iso = toIsoDate(d);
+                tab.innerHTML = `
+                    <span class="dow">${i === 0 ? 'Today' : WEEKDAYS[d.getDay()]}</span>
+                    <span class="dnum">${d.getDate()}</span>
+                    <span class="month">${MONTHS[d.getMonth()]}</span>
+                `;
+                tab.onclick = () => selectDay(tab);
+                tabsEl.appendChild(tab);
+            }
+            selectDay(tabsEl.firstElementChild);
+        }
+
+        function selectDay(tab) {
+            document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            loadAvailability(tab.dataset.iso);
+        }
+
+        function showStatus(message, isError = false) {
+            const div = document.createElement('div');
+            div.className = isError ? 'status error' : 'status';
+            div.textContent = isError ? `⚠ ${message}` : message;
+            slotsEl.replaceChildren(div);
+        }
+
+        async function loadAvailability(isoDate) {
+            slotsEl.innerHTML = '<div class="spinner"></div>';
+            try {
+                const res = await fetch(`/api/availability?date=${isoDate}`);
+                const data = await res.json();
+                if (!res.ok || data.error) {
+                    showStatus(data.error || 'Could not load availability.', true);
+                    return;
+                }
+                if (!data.slots || data.slots.length === 0) {
+                    showStatus('The clinic is closed on this day.');
+                    return;
+                }
+                const grid = document.createElement('div');
+                grid.className = 'slots';
+                data.slots.forEach(slot => {
+                    const div = document.createElement('div');
+                    div.className = `slot ${slot.status}`;
+                    div.textContent = slot.time;
+                    if (slot.status === 'free') {
+                        div.onclick = () => openModal(data.date, slot.time);
+                    }
+                    grid.appendChild(div);
+                });
+                slotsEl.replaceChildren(grid);
+            } catch (err) {
+                console.error(err);
+                showStatus('Could not reach the server.', true);
+            }
+        }
+
+        // ---------- Booking dialog ----------
+        const modalEl = document.getElementById('modal');
+        const modalWhen = document.getElementById('modal-when');
+        const modalName = document.getElementById('modal-name');
+        const modalMsg = document.getElementById('modal-msg');
+        const btnConfirm = document.getElementById('btn-confirm');
+        let selectedSlot = { date: null, time: null };
+
+        function getCookie(name) {
+            const parts = `; ${document.cookie}`.split(`; ${name}=`);
+            return parts.length === 2 ? decodeURIComponent(parts.pop().split(';').shift()) : '';
+        }
+
+        function setMessage(text, kind = '') {
+            modalMsg.textContent = text;
+            modalMsg.className = kind ? `modal-msg ${kind}` : 'modal-msg';
+        }
+
+        function openModal(isoDate, time) {
+            selectedSlot = { date: isoDate, time };
+            const d = new Date(isoDate + 'T00:00:00');
+            modalWhen.textContent = `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} · ${time}`;
+            modalName.value = getCookie('client_name');
+            setMessage('');
+            btnConfirm.disabled = false;
+            btnConfirm.textContent = 'Confirm booking';
+            modalEl.classList.add('active');
+            setTimeout(() => modalName.focus(), 100);
+        }
+
+        function closeModal() {
+            modalEl.classList.remove('active');
+        }
+
+        modalEl.addEventListener('click', (e) => { if (e.target === modalEl) closeModal(); });
+        modalName.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmBooking(); });
+
+        async function confirmBooking() {
+            const name = modalName.value.trim();
+            if (!name) {
+                setMessage('Please enter your name.', 'error');
+                return;
+            }
+            btnConfirm.disabled = true;
+            btnConfirm.textContent = 'Booking...';
+            setMessage('');
+            try {
+                const res = await fetch('/api/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...selectedSlot, name })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    setMessage('✓ ' + data.message, 'success');
+                    btnConfirm.textContent = 'Done!';
+                    setTimeout(() => { closeModal(); loadAvailability(selectedSlot.date); }, 1600);
+                } else {
+                    setMessage('⚠ ' + (data.error || 'The booking failed.'), 'error');
+                    btnConfirm.disabled = false;
+                    btnConfirm.textContent = 'Try again';
+                }
+            } catch (err) {
+                console.error(err);
+                setMessage('⚠ Connection error.', 'error');
+                btnConfirm.disabled = false;
+                btnConfirm.textContent = 'Try again';
+            }
+        }
+
+        buildDayTabs();
+    </script>
+</body>
+</html>

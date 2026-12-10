@@ -1,0 +1,50 @@
+import datetime as dt
+
+from booking_assistant import calendar_service as cal
+
+WEDNESDAY = "2026-05-13"
+SATURDAY = "2026-05-16"
+
+
+def test_weekday_slots_follow_opening_hours():
+    slots = cal.build_day_slots(WEDNESDAY)
+    assert [s["time"] for s in slots] == [f"{h:02d}:00" for h in range(8, 17)]
+    assert slots[0]["start"].tzinfo is not None
+
+
+def test_no_slots_at_weekends():
+    assert cal.build_day_slots(SATURDAY) == []
+
+
+def test_free_slots_skip_overlapping_events():
+    events = [
+        {"start": {"dateTime": f"{WEDNESDAY}T10:00:00+02:00"}, "end": {"dateTime": f"{WEDNESDAY}T10:45:00+02:00"}},
+        {"start": {"dateTime": f"{WEDNESDAY}T12:30:00+02:00"}, "end": {"dateTime": f"{WEDNESDAY}T13:30:00+02:00"}},
+    ]
+    free = cal.free_slots(WEDNESDAY, events)
+    assert "10:00" not in free
+    assert "12:00" not in free and "13:00" not in free
+    assert "09:00" in free and "11:00" in free
+
+
+def test_all_day_event_blocks_the_whole_day():
+    events = [{"start": {"date": WEDNESDAY}, "end": {"date": "2026-05-14"}}]
+    assert cal.free_slots(WEDNESDAY, events) == []
+
+
+def test_format_date():
+    assert cal.format_date("2026-05-13") == "Wednesday, May 13, 2026"
+    assert cal.format_date("not a date") == "not a date"
+
+
+def test_fix_weekdays_corrects_wrong_weekday():
+    today = dt.date(2026, 5, 11)
+    assert cal.fix_weekdays("See you Monday, May 13, 2026 at 10:00.", today) == (
+        "See you Wednesday, May 13, 2026 at 10:00."
+    )
+    assert cal.fix_weekdays("Friday 13 May works", today) == "Wednesday 13 May works"
+
+
+def test_fix_weekdays_leaves_correct_text_alone():
+    text = "Booked for Wednesday, May 13 at 10:00."
+    assert cal.fix_weekdays(text, dt.date(2026, 5, 11)) == text

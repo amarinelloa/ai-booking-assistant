@@ -1,0 +1,46 @@
+# --- Secrets: never commit these ---------------------------------------------
+.env
+.env.*
+!.env.example
+service-account*.json
+credentials*.json
+token*.json
+client_secret*.json
+*.pem
+*.key
+
+# --- Local data ----------------------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+# Real client profiles stay private. Only the template and the fictional demo are public.
+knowledge_base/profiles/*
+!knowledge_base/profiles/README.md
+!knowledge_base/profiles/_template.md
+!knowledge_base/profiles/U000001.md
+
+# --- Python ----------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# --- Tools -----------------------------------------------------------------------
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.log
+
+# --- Editors and OS -------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+.claude/

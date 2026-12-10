@@ -1,0 +1,28 @@
+name: Bug report
+description: Something is not working as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: conversation
+    attributes:
+      label: Conversation or steps to reproduce
+      description: For chat problems, paste the messages. Remove any personal data first.
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server logs
+      description: Any error output from the terminal running the app.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Python version and OS
+      placeholder: Python 3.12, macOS 15

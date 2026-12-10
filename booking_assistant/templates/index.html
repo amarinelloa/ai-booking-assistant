@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ clinic_name }} · AI booking assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green-deep: #0D0B0A;
+            --green-mid: #3C3C3C;
+            --green-soft: #F2F2F2;
+            --cream: #FFFFFF;
+            --cream-dark: #F2F2F2;
+            --accent: #41C0F0;
+            --accent-neon: #2BF2EB;
+            --accent-gradient-end: #37D2F4;
+            --text-dark: #0D0B0A;
+            --text-soft: #868686;
+            --chat-bot-bg: #F2F2F2;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at top left, #ffffff 0%, #f2f2f2 52%, #ffffff 100%);
+            font-family: 'Ubuntu', sans-serif;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Ubuntu', sans-serif;
+            font-weight: 700;
+            color: var(--green-deep);
+            line-height: 1.2;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* ---------- NAVBAR ---------- */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 8%;
+            border-bottom: 1px solid rgba(13, 11, 10, 0.12);
+        }
+
+        .logo {
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--green-deep);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-leaf { color: var(--accent); font-size: 1.4rem; }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        .nav-links a { color: var(--text-dark); transition: color 0.2s; }
+        .nav-links a:hover { color: var(--accent); }
+
+        .nav-cta {
+            background: var(--green-deep);
+            color: white !important;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        .nav-cta:hover {
+            background: var(--accent);
+            color: var(--green-deep) !important;
+            transform: translateY(-2px);
+        }
+
+        /* ---------- HERO ---------- */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            padding: 80px 8% 100px;
+            min-height: 90vh;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -150px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(65, 192, 240, 0.25) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+        .hero-content { position: relative; z-index: 1; }
+
+        .badge {
+            display: inline-block;
+            background: var(--green-soft);
+            color: var(--green-deep);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin: 0 0 20px;
+        }
+        .hero h1 em {
+            font-style: italic;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .hero .subtitle {
+            font-size: 1.15rem;
+            color: var(--text-soft);
+            max-width: 480px;
+            margin-bottom: 35px;
+        }
+
+        .cta-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: var(--green-deep);
+            color: white;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 500;
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(13, 11, 10, 0.22);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent-neon), var(--accent-gradient-end));
+            color: var(--green-deep);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(13, 11, 10, 0.3);
+        }
+
+        .btn-secondary {
+            color: var(--green-deep);
+            padding: 14px 24px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-secondary:hover { color: var(--accent); }
+
+        .hero-image {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        .image-frame {
+            width: 100%;
+            max-width: 420px;
+            aspect-ratio: 4 / 5;
+            background: linear-gradient(145deg, #3c3c3c, #0d0b0a 62%);
+            border-radius: 28px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 30px 60px rgba(13, 11, 10, 0.25);
+            overflow: hidden;
+        }
+        .image-frame::after {
+            content: '👂';
+            font-size: 8rem;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+        }
+
+        .floating-card {
+            position: absolute;
+            background: white;
+            border-radius: 16px;
+            padding: 14px 18px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            animation: float 4s ease-in-out infinite;
+        }
+        .floating-card .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--green-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+        .card-1 { top: 10%; left: -20px; animation-delay: 0s; }
+        .card-2 { bottom: 15%; right: -10px; animation-delay: 1.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* ---------- SERVICES ---------- */
+        .services {
+            padding: 100px 8%;
+            background: var(--cream-dark);
+            text-align: center;
+        }
+        .services h2 { font-size: 2.8rem; margin: 0 0 15px; }
+        .services .lead {
+            color: var(--text-soft);
+            max-width: 600px;
+            margin: 0 auto 60px;
+        }
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        .service-card {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 20px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(13, 11, 10, 0.12);
+            border-color: var(--green-soft);
+        }
+        .service-icon {
+            width: 55px;
+            height: 55px;
+            background: var(--green-soft);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+        .service-card h3 { font-size: 1.3rem; margin: 0 0 10px; }
+        .service-card p { color: var(--text-soft); margin: 0; font-size: 0.95rem; }
+
+        /* ---------- FOOTER ---------- */
+        footer {
+            background: var(--green-deep);
+            color: var(--cream);
+            padding: 50px 8% 30px;
+            text-align: center;
+        }
+        footer p { margin: 5px 0; opacity: 0.85; font-size: 0.9rem; }
+
+        /* ---------- CHAT BUBBLE ---------- */
+        #chat-bubble-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 30px rgba(13, 11, 10, 0.45);
+            cursor: pointer;
+            z-index: 1000;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #chat-bubble-btn:hover { transform: scale(1.08) rotate(-5deg); }
+        #chat-bubble-btn svg {
+            width: 30px;
+            height: 30px;
+            fill: none;
+            stroke: white;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .chat-pulse {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(65, 192, 240, 0.55); }
+            70% { box-shadow: 0 0 0 12px rgba(65, 192, 240, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(65, 192, 240, 0); }
+        }
+
+        #chat-window {
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            width: 380px;
+            height: 540px;
+            background: var(--cream);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.18);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+            border: 1px solid rgba(13, 11, 10, 0.1);
+            transform-origin: bottom right;
+            animation: popOpen 0.3s ease-out forwards;
+        }
+        @keyframes popOpen {
+            from { opacity: 0; transform: scale(0.85) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--accent-neon), var(--accent-gradient-end));
+            color: white;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chat-header-info { display: flex; align-items: center; gap: 12px; }
+        .chat-avatar {
+            width: 42px;
+            height: 42px;
+            background: var(--cream);
+            color: var(--green-deep);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 1.1rem;
+        }
+        .chat-header h3 {
+            margin: 0;
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--green-deep);
+        }
+        .chat-header .status {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--green-deep);
+            cursor: pointer;
+            font-size: 1.6rem;
+            line-height: 1;
+            padding: 0;
+            opacity: 0.85;
+        }
+        .close-btn:hover { opacity: 1; }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-color: var(--cream);
+        }
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--green-soft);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 82%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.93rem;
+            line-height: 1.45;
+            word-wrap: break-word;
+        }
+        .bot-message {
+            background-color: var(--chat-bot-bg);
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .bot-message .bot-source-badge {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(13, 11, 10, 0.08);
+            color: var(--green-deep);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .bot-message .bot-heading-1 {
+            font-family: 'Ubuntu', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--green-deep);
+            margin: 2px 0 10px;
+            line-height: 1.25;
+        }
+        .bot-message .bot-heading-2 {
+            margin: 14px 0 8px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(13, 11, 10, 0.12);
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--green-deep);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .bot-message .bot-heading-3 {
+            margin: 10px 0 6px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .bot-message .bot-paragraph {
+            margin: 6px 0;
+        }
+        .bot-message strong {
+            color: var(--green-deep);
+            font-weight: 700;
+        }
+        .bot-message .bot-data-row {
+            display: grid;
+            gap: 4px;
+            margin: 7px 0;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(13, 11, 10, 0.08);
+            border-radius: 12px;
+        }
+        .bot-message .bot-data-label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--green-deep);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .bot-message .bot-data-value {
+            font-size: 0.92rem;
+            color: var(--text-dark);
+        }
+        .bot-message ul {
+            margin: 8px 0 8px 18px;
+            padding: 0;
+        }
+        .bot-message li {
+            margin: 4px 0;
+        }
+        .user-message {
+            background: linear-gradient(135deg, var(--accent), var(--accent-gradient-end));
+            color: var(--green-deep);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 14px;
+            border-top: 1px solid rgba(13, 11, 10, 0.08);
+            background-color: white;
+            gap: 10px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid #E5E0D5;
+            border-radius: 25px;
+            outline: none;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: var(--cream);
+            transition: border-color 0.2s;
+        }
+        .chat-input-area input:focus { border-color: var(--green-mid); }
+        .chat-input-area button {
+            background: linear-gradient(135deg, var(--accent-neon), var(--accent-gradient-end));
+            color: var(--green-deep);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .chat-input-area button:hover { background: var(--accent); }
+        .chat-input-area button svg { width: 20px; height: 20px; fill: var(--green-deep); }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background-color: var(--chat-bot-bg);
+            padding: 12px 16px;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            gap: 4px;
+            align-items: center;
+        }
+        .typing-indicator span {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Time-slot buttons inside the chat */
+        .time-btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .time-btn {
+            background: white;
+            color: var(--green-deep);
+            border: 1.5px solid var(--green-mid);
+            border-radius: 10px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .time-btn:hover {
+            background-color: var(--green-deep);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(13, 11, 10, 0.25);
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 860px) {
+            .nav-links { display: none; }
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 60px 6% 80px;
+                text-align: center;
+            }
+            .hero h1 { font-size: 2.6rem; }
+            .hero .subtitle { margin: 0 auto 30px; }
+            .cta-row { justify-content: center; }
+            .hero-image { min-height: 360px; margin-top: 40px; }
+            .image-frame { max-width: 280px; }
+            .image-frame::after { font-size: 5.5rem; }
+            #chat-window {
+                width: calc(100% - 30px);
+                right: 15px;
+                bottom: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="logo">
+            <span class="logo-leaf">♪</span>
+            <span>{{ clinic_name }}</span>
+        </div>
+        <div class="nav-links">
+            <a href="#services">Services</a>
+            <a href="{{ url_for('calendar_page') }}">Availability</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <a href="#" class="nav-cta" onclick="toggleChat(); return false;">Book an appointment</a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="badge">Demo project · fictional clinic</span>
+            <h1>Better hearing, <em>booked in a minute</em>.</h1>
+            <p class="subtitle">
+                Ask our AI assistant about services and prices, check free times and book,
+                move or cancel your appointment, all in one chat.
+            </p>
+            <div class="cta-row">
+                <button class="btn-primary" onclick="toggleChat()">Chat with the assistant →</button>
+                <a href="#services" class="btn-secondary">See our services</a>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <div class="image-frame"></div>
+            <div class="floating-card card-1">
+                <div class="icon">🔊</div>
+                <div>
+                    <div style="color: var(--text-soft); font-size: 0.75rem;">Hearing check</div>
+                    <div>60 minutes</div>
+                </div>
+            </div>
+            <div class="floating-card card-2">
+                <div class="icon">🤖</div>
+                <div>
+                    <div style="color: var(--text-soft); font-size: 0.75rem;">AI assistant</div>
+                    <div>Online 24/7</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="services" id="services">
+        <h2>Our services</h2>
+        <p class="lead">Hearing assessments, hearing-aid support and follow-up care.</p>
+
+        <div class="service-grid">
+            <div class="service-card">
+                <div class="service-icon">🎧</div>
+                <h3>Hearing assessment</h3>
+                <p>A full hearing check with clear results and next steps.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🦻</div>
+                <h3>Hearing-aid fitting</h3>
+                <p>Fine-tuning and configuration for natural, comfortable sound.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🛠️</div>
+                <h3>Care and maintenance</h3>
+                <p>Cleaning, checks and guidance to keep your devices working well.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">👂</div>
+                <h3>Hearing protection</h3>
+                <p>Custom ear protection for music, work and sport.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="contact">
+        <p style="font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; color: white;">{{ clinic_name }}</p>
+        <p>📍 {{ clinic_address }} · Monday to Friday, 08:00–17:00</p>
+        <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.6;">Demo website for an open-source AI booking assistant. The clinic is fictional.</p>
+    </footer>
+
+    <!-- CHAT BUBBLE -->
+    <div id="chat-bubble-btn" onclick="toggleChat()" title="Open chat">
+        <svg viewBox="0 0 24 24">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="chat-pulse"></span>
+    </div>
+
+    <!-- CHAT WINDOW -->
+    <div id="chat-window">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar">AI</div>
+                <div>
+                    <h3>Booking assistant</h3>
+                    <div class="status"><span class="status-dot"></span> Online now</div>
+                </div>
+            </div>
+            <button class="close-btn" onclick="toggleChat()" aria-label="Close chat">×</button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot-message">
+                {% if client_name %}
+                Welcome back, {{ client_name }}! I can help you book, move or cancel an appointment, or answer questions about the clinic.
+                {% else %}
+                Hi! I'm the {{ clinic_name }} assistant. Would you like to book a hearing check or see which times are free? Just tell me which day suits you.
+                {% endif %}
+            </div>
+            <div class="typing-indicator" id="typing">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" id="user-input" placeholder="Type a message..." maxlength="2000" onkeydown="handleEnter(event)">
+            <button onclick="sendMessage()" aria-label="Send">
+                <svg viewBox="0 0 24 24">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        const chatWindow = document.getElementById('chat-window');
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const typingIndicator = document.getElementById('typing');
+        let inputMode = 'text';
+
+        // The agent ends a message with [input:password] when it asks for a password,
+        // so the input box hides what the user types.
+        function setInputMode(mode) {
+            inputMode = mode === 'password' ? 'password' : 'text';
+            userInput.type = inputMode;
+            userInput.autocomplete = inputMode === 'password' ? 'current-password' : 'off';
+            userInput.placeholder = inputMode === 'password' ? 'Enter your password...' : 'Type a message...';
+        }
+
+        function applyInputMarkers(text) {
+            const cleaned = (text || '').replace(/\[input:(password|text)\]/gi, '').trim();
+            if (/\[input:password\]/i.test(text)) {
+                setInputMode('password');
+            } else if (/\[input:text\]/i.test(text)) {
+                setInputMode('text');
+            } else {
+                // Fallback if the model forgets the marker.
+                const lower = cleaned.toLowerCase();
+                const asksPassword = /password/.test(lower) && /(enter|type|your|again|please)/.test(lower);
+                setInputMode(asksPassword && !/user number/.test(lower) ? 'password' : 'text');
+            }
+            return cleaned;
+        }
+
+        function toggleChat() {
+            const isHidden = chatWindow.style.display === 'none' || chatWindow.style.display === '';
+            chatWindow.style.display = isHidden ? 'flex' : 'none';
+            if (isHidden) userInput.focus();
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage(inputMode === 'password' ? '•••••••• (password sent)' : text, 'user-message');
+            userInput.value = '';
+            typingIndicator.style.display = 'flex';
+            chatMessages.appendChild(typingIndicator);
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await response.json();
+                appendMessage(applyInputMarkers(data.reply || data.error), 'bot-message');
+            } catch (error) {
+                console.error(error);
+                appendMessage('Could not reach the server. Please try again.', 'bot-message');
+            } finally {
+                typingIndicator.style.display = 'none';
+            }
+        }
+
+        function sendQuickReply(text) {
+            userInput.value = text;
+            sendMessage();
+        }
+
+        // Turns the bot's light Markdown into HTML. The text is escaped first,
+        // so nothing the model writes can inject HTML. Time slots written as
+        // [btn:HH:MM] become clickable buttons.
+        function formatBotMessage(text) {
+            const escaper = document.createElement('div');
+            escaper.textContent = text;
+            let safe = escaper.innerHTML.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+            let html = '';
+            let inList = false;
+            const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
+
+            for (const rawLine of safe.split(/\r?\n/)) {
+                const line = rawLine.trim();
+                let match;
+                if (!line) { closeList(); html += '<div class="bot-paragraph"></div>'; continue; }
+                if ((match = line.match(/^\[(Personal profile.+)\]$/))) { closeList(); html += `<div class="bot-source-badge">${match[1]}</div>`; continue; }
+                if ((match = line.match(/^###\s+(.+)$/))) { closeList(); html += `<div class="bot-heading-3">${match[1]}</div>`; continue; }
+                if ((match = line.match(/^##\s+(.+)$/))) { closeList(); html += `<div class="bot-heading-2">${match[1]}</div>`; continue; }
+                if ((match = line.match(/^#\s+(.+)$/))) { closeList(); html += `<div class="bot-heading-1">${match[1]}</div>`; continue; }
+                if ((match = line.match(/^[-*]\s+<strong>(.+?)<\/strong>:\s*(.+)$/))) {
+                    closeList();
+                    html += `<div class="bot-data-row"><div class="bot-data-label">${match[1]}</div><div class="bot-data-value">${match[2]}</div></div>`;
+                    continue;
+                }
+                if ((match = line.match(/^[-*]\s+(.+)$/))) {
+                    if (!inList) { html += '<ul>'; inList = true; }
+                    html += `<li>${match[1]}</li>`;
+                    continue;
+                }
+                closeList();
+                html += `<div class="bot-paragraph">${line}</div>`;
+            }
+            closeList();
+
+            html = html.replace(/\[btn:(\d{2}:\d{2})\]/gi,
+                '<button class="time-btn" onclick="sendQuickReply(\'$1\')">$1</button>');
+            // Group runs of two or more time buttons into a grid.
+            return html.replace(
+                /(?:<button class="time-btn"[^>]*>[^<]*<\/button>(?:[\s,]|<br\s*\/?>)*){2,}/gi,
+                (run) => '<div class="time-btn-grid">' + run.match(/<button class="time-btn"[^>]*>[^<]*<\/button>/gi).join('') + '</div>'
+            );
+        }
+
+        function appendMessage(text, className) {
+            const message = document.createElement('div');
+            message.className = `message ${className}`;
+            if (className === 'bot-message') {
+                message.innerHTML = formatBotMessage(text);
+            } else {
+                message.innerText = text;
+            }
+            chatMessages.insertBefore(message, typingIndicator);
+            scrollToBottom();
+        }
+    </script>
+</body>
+</html>

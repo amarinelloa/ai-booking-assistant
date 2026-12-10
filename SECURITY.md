@@ -1,0 +1,20 @@
+# Security policy
+
+This is a learning project and is not meant to handle real health data as is.
+If you build on it for real clients, review it carefully first, especially
+session handling, CSRF protection and where profile data is stored.
+
+## Reporting a vulnerability
+
+Please **don't open a public issue** for security problems. Use GitHub's
+[private vulnerability reporting](https://github.com/amarinelloa/ai-booking-assistant/security/advisories/new)
+instead. I'll reply as soon as I can.
+
+## What the project already does
+
+- Passwords are hashed with PBKDF2-SHA256 (200,000 iterations, random salt).
+- The admin panel is disabled unless `ADMIN_PASSWORD` is set.
+- Private tools (bookings, profile) refuse to run until the client logs in.
+- Profile files are read only from `knowledge_base/profiles/`, and path traversal is blocked.
+- Bot replies are HTML-escaped in the browser before formatting.
+- Secrets, databases and real client profiles are git-ignored.
