@@ -17,7 +17,7 @@ from email.message import EmailMessage
 from urllib.parse import quote
 
 from booking_assistant import config
-from booking_assistant.calendar_service import format_date
+from booking_assistant.calendar_service import TZ, format_date
 
 log = logging.getLogger(__name__)
 
@@ -27,11 +27,27 @@ _BRAND_COLOR = "#2f6f8f"
 _BACKGROUND = "#f5f8fa"
 
 
+def _local_times(date: str, time: str) -> tuple[dt.datetime, dt.datetime]:
+    start = dt.datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+    return start, start + dt.timedelta(minutes=config.SESSION_MINUTES)
+
+
 def _ics_times(date: str, time: str) -> tuple[str, str]:
-    start = dt.datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M")
-    end = start + dt.timedelta(minutes=config.SESSION_MINUTES)
-    fmt = "%Y%m%dT%H%M%S"
-    return start.strftime(fmt), end.strftime(fmt)
+    """Start and end in UTC, the most portable iCalendar format."""
+    start, end = _local_times(date, time)
+    fmt = "%Y%m%dT%H%M%SZ"
+    return start.astimezone(dt.timezone.utc).strftime(fmt), end.astimezone(dt.timezone.utc).strftime(fmt)
+
+
+def _ics_text(value: str) -> str:
+    """Escape a value for an iCalendar text field (RFC 5545, section 3.3.11)."""
+    value = value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
+    return value.replace("\r\n", "\\n").replace("\n", "\\n")
+
+
+def _ics_param(value: str) -> str:
+    """Quote a parameter value such as a CN name."""
+    return '"' + value.replace('"', "'") + '"'
 
 
 def build_ics(
@@ -67,14 +83,14 @@ def build_ics(
         f"UID:{uid}@ai-booking-assistant",
         f"DTSTAMP:{stamp}",
         f"SEQUENCE:{sequence}",
-        f"DTSTART;TZID={config.TIMEZONE}:{start}",
-        f"DTEND;TZID={config.TIMEZONE}:{end}",
-        f"SUMMARY:{config.BUSINESS_NAME}",
-        f"DESCRIPTION:{description}",
-        f"LOCATION:{config.BUSINESS_ADDRESS}",
+        f"DTSTART:{start}",
+        f"DTEND:{end}",
+        f"SUMMARY:{_ics_text(config.BUSINESS_NAME)}",
+        f"DESCRIPTION:{_ics_text(description)}",
+        f"LOCATION:{_ics_text(config.BUSINESS_ADDRESS)}",
         f"STATUS:{status}",
-        f"ORGANIZER;CN={config.BUSINESS_NAME}:mailto:{config.EMAIL_SENDER}",
-        f"ATTENDEE;CN={client_name};ROLE=REQ-PARTICIPANT;RSVP=TRUE:mailto:{client_email}",
+        f"ORGANIZER;CN={_ics_param(config.BUSINESS_NAME)}:mailto:{config.EMAIL_SENDER}",
+        f"ATTENDEE;CN={_ics_param(client_name)};ROLE=REQ-PARTICIPANT;RSVP=TRUE:mailto:{client_email}",
         "END:VEVENT",
         "END:VCALENDAR",
     ]

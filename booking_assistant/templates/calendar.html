@@ -394,8 +394,12 @@
                     showStatus(data.error || 'Could not load availability.', true);
                     return;
                 }
-                if (!data.slots || data.slots.length === 0) {
+                if (data.closed) {
                     showStatus('We are closed on this day.');
+                    return;
+                }
+                if (!data.slots || data.slots.length === 0) {
+                    showStatus('No more times on this day. Please pick another day.');
                     return;
                 }
                 const grid = document.createElement('div');

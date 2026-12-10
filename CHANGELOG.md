@@ -8,6 +8,18 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - The demo is now a neutral consulting business instead of a hearing-care clinic.
 - `CLINIC_NAME` / `CLINIC_ADDRESS` are renamed to `BUSINESS_NAME` / `BUSINESS_ADDRESS`.
+- Calendar invites use UTC times and escape text fields, so all calendar apps read them correctly.
+- The calendar page hides times that have already passed and says when the business is closed.
+
+### Fixed
+- Times earlier today could still be booked.
+- A logged-in client who booked for someone else had their own name overwritten.
+- An invalid date made the assistant report that the calendar was unreachable.
+- The admin login crashed on passwords with accented characters.
+- The APIs returned server errors for JSON fields of the wrong type.
+
+### Added
+- Code of conduct, and a link to private security reporting in the issue chooser.
 
 ## [1.0.0] - 2026-12-10
 

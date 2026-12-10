@@ -20,7 +20,9 @@ def test_ics_uses_event_id_and_method():
     ics = email_service.build_ics("cancellation", "Sam", "sam@example.com", "2026-05-13", "10:00", event_uid="evt42")
     assert "UID:evt42@ai-booking-assistant" in ics
     assert "METHOD:CANCEL" in ics and "STATUS:CANCELLED" in ics
-    assert "DTSTART;TZID=" in ics and "T100000" in ics
+    assert "DTSTART:20260513T080000Z" in ics  # 10:00 in Madrid (summer time) is 08:00 UTC
+    assert "LOCATION:123 Example Street\\, Springfield" in ics
+    assert 'CN="Sam"' in ics
 
 
 def test_sending_without_credentials_fails_safely(monkeypatch):

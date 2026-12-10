@@ -123,13 +123,24 @@ def _event_range(event: dict) -> tuple[dt.datetime, dt.datetime]:
     return parse(event["start"]), parse(event["end"])
 
 
-def free_slots(date_str: str, events: list[dict]) -> list[str]:
-    """Return the slot times on `date_str` that do not overlap any of `events`."""
+def is_valid_date(value: object) -> bool:
+    """True for a real calendar date in YYYY-MM-DD format."""
+    try:
+        dt.date.fromisoformat(value)  # type: ignore[arg-type]
+        return isinstance(value, str) and len(value) == 10
+    except (TypeError, ValueError):
+        return False
+
+
+def free_slots(date_str: str, events: list[dict], now: dt.datetime | None = None) -> list[str]:
+    """Return the slot times on `date_str` that are still in the future and do not
+    overlap any of `events`."""
+    now = now or dt.datetime.now(TZ)
     busy = [_event_range(e) for e in events]
     return [
         slot["time"]
         for slot in build_day_slots(date_str)
-        if not any(slot["start"] < end and slot["end"] > start for start, end in busy)
+        if slot["start"] > now and not any(slot["start"] < end and slot["end"] > start for start, end in busy)
     ]
 
 
@@ -176,7 +187,12 @@ def get_day_events(service, date_str: str) -> list[dict]:
 
 
 def get_free_slots(date_str: str) -> list[str] | None:
-    """Return free slot times for a date, or None if the calendar is unreachable."""
+    """Return free slot times for a date, or None if the calendar is unreachable.
+
+    Invalid dates, weekends and past days simply have no free slots.
+    """
+    if not is_valid_date(date_str) or not build_day_slots(date_str):
+        return []
     service = connect_calendar()
     if service is None:
         return None

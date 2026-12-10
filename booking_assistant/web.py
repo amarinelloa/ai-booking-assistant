@@ -65,14 +65,6 @@ def _render_page(template: str):
     return response
 
 
-def _valid_date(value: str | None) -> bool:
-    try:
-        dt.date.fromisoformat(value or "")
-        return True
-    except ValueError:
-        return False
-
-
 def create_app() -> Flask:
     app = Flask(__name__)
     app.secret_key = config.FLASK_SECRET_KEY
@@ -93,27 +85,33 @@ def create_app() -> Flask:
     @app.get("/api/availability")
     def api_availability():
         date = request.args.get("date")
-        if not _valid_date(date):
+        if not calendar_service.is_valid_date(date):
             return jsonify(error="Use ?date=YYYY-MM-DD"), 400
 
         free = calendar_service.get_free_slots(date)
         if free is None:
             return jsonify(error="The calendar is not reachable right now."), 503
+        now = dt.datetime.now(calendar_service.TZ)
+        day_slots = calendar_service.build_day_slots(date)
         slots = [
             {"time": s["time"], "status": "free" if s["time"] in free else "busy"}
-            for s in calendar_service.build_day_slots(date)
+            for s in day_slots
+            if s["start"] > now  # times that have already passed are not shown
         ]
-        return jsonify(date=date, slots=slots)
+        return jsonify(date=date, closed=not day_slots, slots=slots)
 
     @app.post("/api/book")
     def api_book():
         payload = request.get_json(silent=True) or {}
         date = payload.get("date")
         time = payload.get("time")
-        name = (payload.get("name") or "").strip()
+        name = payload.get("name") or ""
 
-        if not (_valid_date(date) and time and name):
+        if not (
+            calendar_service.is_valid_date(date) and isinstance(time, str) and isinstance(name, str) and name.strip()
+        ):
             return jsonify(ok=False, error="Missing fields: date, time and name are required."), 400
+        name = name.strip()
         if len(name) > 80:
             return jsonify(ok=False, error="Name is too long."), 400
 
@@ -134,7 +132,8 @@ def create_app() -> Flask:
     @app.post("/api/chat")
     def api_chat():
         payload = request.get_json(silent=True) or {}
-        message = (payload.get("message") or "").strip()
+        message = payload.get("message")
+        message = message.strip() if isinstance(message, str) else ""
         if not message:
             return jsonify(error="Empty message."), 400
         if len(message) > MAX_MESSAGE_LENGTH:

@@ -85,7 +85,7 @@ def login():
     if not config.ADMIN_PASSWORD:
         abort(404)
     if request.method == "POST":
-        if hmac.compare_digest(_form("password"), config.ADMIN_PASSWORD):
+        if hmac.compare_digest(_form("password").encode(), config.ADMIN_PASSWORD.encode()):
             session["admin"] = True
             return redirect(url_for("admin.dashboard"))
         flash("Wrong password.", "error")

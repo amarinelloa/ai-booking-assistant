@@ -164,6 +164,8 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
             time: HH:MM, for example 11:00. Must be one of the free times.
             client_name: the client's full name.
         """
+        if not calendar_service.is_valid_date(date):
+            return "ERROR: invalid date. Use the YYYY-MM-DD format."
         free = calendar_service.get_free_slots(date)
         if free is None:
             return "ERROR: the calendar is not reachable right now."

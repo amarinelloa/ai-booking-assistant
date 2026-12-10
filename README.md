@@ -20,14 +20,14 @@ appointment-based business.
 
 ## Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | 💬 **Conversational booking** | "Do you have anything next Wednesday afternoon?" The agent checks the real calendar, offers free times as buttons and books the one you pick. |
 | 🔁 **Reschedule and cancel** | Clients can manage existing appointments, always with an explicit confirmation step. |
 | 📚 **Knowledge base** | Services, prices, FAQ and policies live in plain Markdown files. The agent searches them before answering, so it doesn't make up prices. |
 | 🔐 **Private area** | Clients log in with a user number and password (PBKDF2-hashed) to see their bookings and their private notes. Private data stays hidden until they log in. |
 | ✉️ **Confirmation emails** | HTML emails with an `.ics` invite that adds, updates or removes the appointment in any calendar app. |
-| 🙋 **Human handover** | When the bot can't help, it can create a follow-up task for the staff in Google Tasks, with a summary of the conversation. |
+| 🙋 **Human handover** | When the bot can't help, it can create a follow-up task for the team in Google Tasks, with a summary of the conversation. |
 | 🛠️ **Admin panel** | Create clients, set passwords, edit client notes and manage rate limits at `/admin`. A command-line version is included too. |
 | 🗓️ **Calendar page** | A visual availability page for people who prefer clicking to chatting. |
 | 🛡️ **Guard rails** | Per-client rate limiting, HTML-escaped output, path-traversal protection, and a weekday-correction pass on the model's replies. |
@@ -134,7 +134,7 @@ docs/                           Architecture, Google setup, example conversation
 
 ```bash
 pip install -r requirements-dev.txt
-pytest           # 44 tests, run offline with a fake calendar and a temporary database
+pytest           #  tests, run offline with a fake calendar and a temporary database
 ruff check .     # lint
 ruff format .    # format
 ```

@@ -21,9 +21,15 @@ def book(
     client_name: str,
     user_number: str | None = None,
 ) -> str | None:
-    """Create a booking. Returns the calendar event id, or None on failure."""
-    first_name, _, last_name = client_name.strip().partition(" ")
-    client_store.save_client(client_sid, first_name=first_name, last_name=last_name)
+    """Create a booking. Returns the calendar event id, or None on failure.
+
+    The name is saved on the client only if they have none yet, so a client who
+    books for someone else keeps their own name.
+    """
+    known = client_store.get_client(client_sid) or {}
+    if not known.get("first_name"):
+        first_name, _, last_name = client_name.strip().partition(" ")
+        client_store.save_client(client_sid, first_name=first_name, last_name=last_name)
 
     event_id = calendar_service.create_event(date, time, client_name, user_number)
     if not event_id:

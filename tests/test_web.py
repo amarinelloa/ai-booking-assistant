@@ -35,6 +35,12 @@ def test_availability_api(client, fake_calendar):
     assert client.get("/api/availability?date=tomorrow").status_code == 400
 
 
+def test_availability_hides_past_times_and_flags_closed_days(client, fake_calendar):
+    past = client.get("/api/availability?date=2020-01-06").get_json()  # a Monday long ago
+    assert past["slots"] == [] and past["closed"] is False
+    assert client.get("/api/availability?date=2030-01-05").get_json()["closed"] is True  # a Saturday
+
+
 def test_book_api_prevents_double_booking(client, fake_calendar):
     payload = {"date": next_wednesday(), "time": "09:00", "name": "Sam Rivera"}
     assert client.post("/api/book", json=payload).get_json()["ok"] is True
@@ -84,3 +90,14 @@ def test_create_chat_builds_a_gemini_session(monkeypatch):
     monkeypatch.setattr(agent, "_genai_client", genai.Client(api_key="test-key"))
     chat = agent.create_chat("browser-1")
     assert chat is not None
+
+
+def test_apis_reject_wrong_json_types(client, fake_calendar):
+    assert client.post("/api/book", json={"date": 20260513, "time": "09:00", "name": "Sam"}).status_code == 400
+    assert client.post("/api/book", json={"date": next_wednesday(), "time": "09:00", "name": 42}).status_code == 400
+    assert client.post("/api/chat", json={"message": ["hi"]}).status_code == 400
+    assert client.post("/api/chat", data="not json").status_code == 400
+
+
+def test_admin_login_with_non_ascii_password(client, admin_password):
+    assert client.post("/admin/login", data={"password": "contraseña"}).status_code == 200

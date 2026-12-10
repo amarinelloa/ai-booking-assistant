@@ -114,3 +114,13 @@ def test_every_tool_converts_to_a_gemini_function_declaration():
         declaration = types.FunctionDeclaration.from_callable_with_api_option(callable=tool)
         assert declaration.name == tool.__name__
         assert declaration.description
+
+
+def test_booking_for_someone_else_keeps_the_clients_own_name(tools, registered_client, fake_calendar):
+    tools["log_in"](password="demo1234", user_number=registered_client["user_number"])
+    assert tools["book_appointment"](next_weekday(2), "10:00", "Maria Lopez").startswith("SUCCESS")
+    assert client_store.get_client("client-sid")["first_name"] == "Jordan"
+
+
+def test_book_appointment_rejects_invalid_dates(tools, fake_calendar):
+    assert "invalid date" in tools["book_appointment"]("next friday", "10:00", "Sam")
