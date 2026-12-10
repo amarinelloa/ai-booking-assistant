@@ -63,7 +63,7 @@ def check_availability(date: str) -> list[str]:
     if day < dt.date.today():
         return [f"ERROR: {date} is in the past."]
     if day.weekday() >= 5:
-        return [f"The clinic is closed on {calendar_service.WEEKDAYS[day.weekday()]}s."]
+        return [f"We are closed on {calendar_service.WEEKDAYS[day.weekday()]}s."]
 
     free = calendar_service.get_free_slots(date)
     if free is None:
@@ -231,15 +231,15 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
         return "SUCCESS: client details saved."
 
     def get_personal_profile() -> str:
-        """Return the logged-in client's private hearing profile, written by the specialist."""
+        """Return the logged-in client's private notes, written by the team."""
         if blocked := login_required_message():
             return blocked
         client = logged_in_client() or {}
         file_name = client.get("profile_file") or find_profile_file(client.get("user_number"))
         content = read_profile(file_name) if file_name else None
         if not content:
-            return "This client has no personal profile yet. Suggest contacting the hearing specialist."
-        return f"[Personal profile of {_full_name(client)}]\n\n{content}"
+            return "This client has no notes yet. Suggest contacting the team."
+        return f"[Client notes of {_full_name(client)}]\n\n{content}"
 
     def send_appointment_email(
         email_type: str,
@@ -289,10 +289,10 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
     def create_follow_up_task(
         reason: str, conversation_summary: str = "", client_name: str = "", client_email: str = ""
     ) -> str:
-        """Create a task for the clinic staff. Only call it after the client explicitly agrees.
+        """Create a task for the team. Only call it after the client explicitly agrees.
 
         Args:
-            reason: a short reason, for example "Hearing aid repair question".
+            reason: a short reason, for example "Question about an invoice".
             conversation_summary: a short, clear summary of the conversation.
             client_name: the client's name, if known.
             client_email: the client's email, if known.
@@ -305,9 +305,7 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
             client_email=client_email or client.get("email") or "",
         )
         return (
-            f"SUCCESS: task '{detail}' created for the staff."
-            if ok
-            else f"ERROR: could not create the task ({detail})."
+            f"SUCCESS: task '{detail}' created for the team." if ok else f"ERROR: could not create the task ({detail})."
         )
 
     return [

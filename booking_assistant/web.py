@@ -1,5 +1,5 @@
 """
-Flask web app: the clinic page with the chat widget, a calendar page and a
+Flask web app: the business's home page with the chat widget, a calendar page and a
 small JSON API.
 
 Routes:
@@ -57,7 +57,7 @@ def _render_page(template: str):
     name = _known_first_name(sid)
     response = make_response(
         render_template(
-            template, client_name=name, clinic_name=config.CLINIC_NAME, clinic_address=config.CLINIC_ADDRESS
+            template, client_name=name, business_name=config.BUSINESS_NAME, business_address=config.BUSINESS_ADDRESS
         )
     )
     if name:

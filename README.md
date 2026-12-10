@@ -9,12 +9,12 @@ A chatbot that books, moves and cancels appointments in **Google Calendar**,
 answers questions from a **knowledge base**, and lets clients log in to a
 **private area**. It is built with **Google Gemini** function calling and **Flask**.
 
-The demo runs a fictional hearing-care clinic, but the clinic name, opening
+The demo runs a fictional consulting business, but the business name, opening
 hours, services and prices are all configuration. You can adapt it to any
 appointment-based business.
 
 > **Status:** learning project and working demo, not production software.
-> All clinic details and the demo client are fictional.
+> All business details and the demo client are fictional.
 
 ---
 
@@ -25,10 +25,10 @@ appointment-based business.
 | 💬 **Conversational booking** | "Do you have anything next Wednesday afternoon?" The agent checks the real calendar, offers free times as buttons and books the one you pick. |
 | 🔁 **Reschedule and cancel** | Clients can manage existing appointments, always with an explicit confirmation step. |
 | 📚 **Knowledge base** | Services, prices, FAQ and policies live in plain Markdown files. The agent searches them before answering, so it doesn't make up prices. |
-| 🔐 **Private area** | Clients log in with a user number and password (PBKDF2-hashed) to see their bookings and their personal profile. Private data stays hidden until they log in. |
+| 🔐 **Private area** | Clients log in with a user number and password (PBKDF2-hashed) to see their bookings and their private notes. Private data stays hidden until they log in. |
 | ✉️ **Confirmation emails** | HTML emails with an `.ics` invite that adds, updates or removes the appointment in any calendar app. |
 | 🙋 **Human handover** | When the bot can't help, it can create a follow-up task for the staff in Google Tasks, with a summary of the conversation. |
-| 🛠️ **Admin panel** | Create clients, set passwords, edit profiles and manage rate limits at `/admin`. A command-line version is included too. |
+| 🛠️ **Admin panel** | Create clients, set passwords, edit client notes and manage rate limits at `/admin`. A command-line version is included too. |
 | 🗓️ **Calendar page** | A visual availability page for people who prefer clicking to chatting. |
 | 🛡️ **Guard rails** | Per-client rate limiting, HTML-escaped output, path-traversal protection, and a weekday-correction pass on the model's replies. |
 
@@ -94,7 +94,7 @@ commented list.
 | `GOOGLE_API_KEY` | yes | Gemini API key |
 | `GEMINI_MODEL` | | Model name (default `gemini-2.5-flash`) |
 | `CALENDAR_ID`, `GOOGLE_SERVICE_ACCOUNT_FILE` | for bookings | Calendar to book into, and the service-account key that can edit it |
-| `CLINIC_NAME`, `CLINIC_ADDRESS`, `TIMEZONE` | | Shown on the site, in emails and in the prompt |
+| `BUSINESS_NAME`, `BUSINESS_ADDRESS`, `TIMEZONE` | | Shown on the site, in emails and in the prompt |
 | `OPENING_HOUR`, `CLOSING_HOUR`, `SLOT_MINUTES`, `SESSION_MINUTES` | | Opening hours and appointment length |
 | `EMAIL_SENDER`, `EMAIL_APP_PASSWORD` | for emails | Gmail address and [app password](https://support.google.com/accounts/answer/185833) |
 | `FLASK_SECRET_KEY` | in production | Signs the session cookie |
@@ -119,12 +119,12 @@ booking_assistant/
 ├── calendar_service.py         Google Calendar + opening hours + date helpers
 ├── client_store.py             SQLite: clients, bookings, sessions, rate limit
 ├── email_service.py            HTML emails with .ics invites
-├── knowledge_base.py           Keyword search + private profile reader
+├── knowledge_base.py           Keyword search + private notes reader
 ├── tasks_service.py            Google Tasks follow-ups
 ├── config.py                   Settings from .env
 └── templates/                  Chat page, calendar page, admin pages
 knowledge_base/                 Markdown documents the agent can search
-└── profiles/                   Private client profiles (git-ignored, except the demo)
+└── profiles/                   Private client notes (git-ignored, except the demo)
 scripts/                        Demo data, Google Tasks auth, model list
 tests/                          Pytest suite (no network or API key needed)
 docs/                           Architecture, Google setup, example conversations

@@ -1,8 +1,8 @@
 # Security policy
 
-This is a learning project and is not meant to handle real health data as is.
+This is a learning project and is not meant to handle real personal data as is.
 If you build on it for real clients, review it carefully first, especially
-session handling, CSRF protection and where profile data is stored.
+session handling, CSRF protection and where client notes are stored.
 
 ## Reporting a vulnerability
 

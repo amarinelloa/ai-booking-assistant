@@ -1,8 +1,8 @@
-# Private client profiles
+# Private client notes
 
-Each registered client can have a Markdown profile here, named after their
-user number (for example `U000001.md`). It holds their hearing history, test
-results, devices and follow-up plan.
+Each registered client can have a Markdown notes file here, named after their
+user number (for example `U000001.md`). It holds their goals, a summary of past
+sessions and the agreed next steps.
 
 - The general knowledge-base search **never** reads this folder.
 - The agent reads a profile only through the `get_personal_profile` tool, and
@@ -10,6 +10,6 @@ results, devices and follow-up plan.
 - Profiles are usually created and edited from the admin panel (`/admin`),
   which starts every new profile from `_template.md`.
 
-Only `README.md`, `_template.md` and the fictional demo profile `U000001.md`
+Only `README.md`, `_template.md` and the fictional demo file `U000001.md`
 are committed. Every other file in this folder is ignored by git, so real
 client data never ends up in the repository.

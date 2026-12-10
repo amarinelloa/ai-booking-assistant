@@ -1,7 +1,7 @@
 """
 A small keyword-search knowledge base.
 
-Markdown and text files in `knowledge_base/` describe the clinic (services,
+Markdown and text files in `knowledge_base/` describe the business (services,
 prices, FAQ, contact details). The agent calls `search_knowledge_base` before
 answering general questions, so answers come from these documents instead of
 the model's imagination.
@@ -127,8 +127,8 @@ def search(query: str, max_results: int = MAX_RESULTS) -> list[dict]:
 
 
 def search_knowledge_base(query: str) -> str:
-    """Search the clinic's knowledge base: services, prices, opening hours,
-    location, policies, FAQ and general hearing-care information.
+    """Search the business's knowledge base: services, prices, opening hours,
+    location, policies, FAQ and how appointments work.
 
     Use it for any general question that is not about calendar availability or
     a specific booking. `query` can be a short phrase or a few keywords.

@@ -21,7 +21,7 @@ def client():
 
 def test_pages_render_in_english(client):
     home = client.get("/").get_data(as_text=True)
-    assert 'lang="en"' in home and config.CLINIC_NAME in home
+    assert 'lang="en"' in home and config.BUSINESS_NAME in home
     assert client.get("/calendar").status_code == 200
 
 
@@ -72,7 +72,7 @@ def test_admin_can_create_a_client(client, admin_password, tmp_path, monkeypatch
     created = client_store.get_client_by_user_number("U000001")
     assert created["client_type"] == "registered"
     assert client_store.authenticate("U000001", "pw123456")
-    assert (tmp_path / "U000001.md").read_text().startswith("# Hearing profile - Alex Smith")
+    assert (tmp_path / "U000001.md").read_text().startswith("# Client notes - Alex Smith")
     assert "Alex" in client.get("/admin/?client=U000001").get_data(as_text=True)
 
 

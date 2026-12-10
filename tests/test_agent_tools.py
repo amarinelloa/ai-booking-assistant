@@ -83,7 +83,7 @@ def test_logged_in_client_can_reschedule_and_cancel(tools, registered_client, fa
 
 def test_personal_profile_after_login(tools, registered_client):
     tools["log_in"](password="demo1234", user_number=registered_client["user_number"])
-    assert "Hearing profile" in tools["get_personal_profile"]()
+    assert "Client notes" in tools["get_personal_profile"]()
 
 
 def test_update_client_data_validates_email(tools):

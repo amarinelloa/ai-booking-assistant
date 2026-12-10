@@ -11,27 +11,27 @@ demo client with `python scripts/seed_demo_data.py`.
 
 ## 1. Asking a general question
 
-> **You:** How much is a first hearing test?
+> **You:** How much is a first consultation?
 >
-> *search_knowledge_base("price first hearing test") → services.md*
+> *search_knowledge_base("price initial consultation") → services.md*
 >
-> **Assistant:** An initial hearing assessment takes 60 minutes and costs 75 EUR.
-> It includes an interview, an ear inspection, a pure-tone hearing test and
-> recommendations for next steps. Would you like to book one?
+> **Assistant:** An initial consultation takes 60 minutes and costs 75 EUR.
+> It's a first meeting to understand your needs, review your situation and
+> agree on next steps. Would you like to book one?
 
 If the knowledge base has no answer, the assistant says so instead of
 guessing:
 
-> **You:** Do you sell headphones?
+> **You:** Do you have parking?
 >
 > **Assistant:** Sorry, I don't have that information. You can contact the
-> clinic directly at hello@example.com.
+> us directly at hello@example.com.
 
 ---
 
 ## 2. Booking a new appointment
 
-> **You:** I'd like to book a hearing test next Wednesday.
+> **You:** I'd like to book a consultation next Wednesday.
 >
 > *check_availability("2026-05-13") → ["09:00", "10:00", "14:00", "16:00"]*
 >
@@ -109,29 +109,30 @@ message ended with `[input:password]`.
 
 ---
 
-## 5. Reading the personal profile
+## 5. Reading private client notes
 
-> **You:** What did the specialist say at my last visit?
+> **You:** What did we agree at my last session?
 >
 > *get_personal_profile() → U000001.md*
 >
-> **Assistant:** At your assessment on 15/03/2026 the specialist found a mild
-> high-frequency hearing loss in both ears, and recommended custom musician
-> earplugs. Your next recommended visit is on 15/09/2026.
+> **Assistant:** At your session on 15/03/2026 we reviewed your online-shop
+> idea and budget. You agreed to compare three shop platforms and draft a
+> pricing sheet, and the team will share a launch checklist. Your next
+> recommended session is on 15/09/2026.
 
-The profile is only read after login, and only the logged-in client's own file.
+The notes are only read after login, and only the logged-in client's own file.
 
 ---
 
-## 6. Handing a case over to the staff
+## 6. Handing a case over to the team
 
-> **You:** My hearing aid whistles all the time, can someone call me?
+> **You:** I was charged twice for my last session, can someone call me?
 >
 > **Assistant:** I'm sorry about that. I can't fix it from here, but I can ask the
 > team to get in touch. Shall I create a follow-up request for them?
 >
 > **You:** Yes.
 >
-> *create_follow_up_task(reason="Hearing aid whistling", conversation_summary="…") → SUCCESS*
+> *create_follow_up_task(reason="Double charge on invoice", conversation_summary="…") → SUCCESS*
 >
 > **Assistant:** Done. The team has your request and will contact you soon.

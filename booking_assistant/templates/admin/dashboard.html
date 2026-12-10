@@ -157,7 +157,7 @@
 <body>
     <div class="wrap">
         <div class="topbar">
-            <h1>Admin panel · {{ clinic_name }}</h1>
+            <h1>Admin panel · {{ business_name }}</h1>
             <form method="post" action="{{ url_for('admin.logout') }}">
                 <button class="btn" type="submit">Log out</button>
             </form>
@@ -317,13 +317,13 @@
 
                     {% if c.client_type == 'registered' %}
                     <section class="section">
-                        <h3 style="margin:0 0 8px;">Hearing profile (Markdown)</h3>
+                        <h3 style="margin:0 0 8px;">Client notes (Markdown)</h3>
                         <div class="muted" style="margin-bottom:8px;">File: knowledge_base/profiles/{{ profile_name }}</div>
                         <form method="post" action="{{ url_for('admin.save_profile', user_number=c.user_number) }}">
                             <input type="hidden" name="q" value="{{ q }}">
                             <textarea name="profile_text" spellcheck="false">{{ profile_text }}</textarea>
                             <div style="margin-top:10px;">
-                                <button class="btn" type="submit">Save profile</button>
+                                <button class="btn" type="submit">Save notes</button>
                             </div>
                         </form>
                     </section>

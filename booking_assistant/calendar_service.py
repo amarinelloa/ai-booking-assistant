@@ -1,7 +1,7 @@
 """
 Google Calendar integration and date helpers.
 
-This module has no AI logic. It knows the clinic's opening hours, reads busy
+This module has no AI logic. It knows the business's opening hours, reads busy
 times from Google Calendar and creates, moves or deletes appointment events.
 """
 

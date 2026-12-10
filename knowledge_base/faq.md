@@ -1,19 +1,19 @@
 # Frequently Asked Questions
 
-## What should I bring to my first hearing appointment?
-Bring any previous hearing reports, your ID, and your current hearing devices (if you use any).
+## What should I bring to my first appointment?
+Bring any documents related to your question and a short list of what you would like to achieve.
 
-## Do you work with private insurance?
-Coverage depends on your policy. You can request an invoice and submit it to your insurer.
-
-## How long does a hearing check take?
-Most first assessments take around 60 minutes. Follow-ups are usually 30 minutes.
+## How long does an appointment take?
+An initial consultation takes 60 minutes. Follow-up sessions usually take 30 minutes.
 
 ## Can I book for another person?
-Yes. We need the full name and contact phone number of the person attending.
+Yes. We need the full name and a contact phone number of the person attending.
 
-## Do you repair hearing aids?
-We provide basic inspection and configuration support in clinic. If manufacturer repair is required, we guide the full process.
+## Do you offer online appointments?
+Yes. Follow-up and review sessions can also be held by video call. Just mention it when booking.
 
-## Is online support available?
-Yes, some follow-up and device guidance appointments can be done remotely when appropriate.
+## Do you issue invoices?
+Yes. You receive an invoice by email after each paid appointment.
+
+## Is my information kept private?
+Yes. Your notes are only visible to you (after logging in) and to our team.

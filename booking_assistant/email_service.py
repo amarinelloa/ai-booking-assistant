@@ -69,11 +69,11 @@ def build_ics(
         f"SEQUENCE:{sequence}",
         f"DTSTART;TZID={config.TIMEZONE}:{start}",
         f"DTEND;TZID={config.TIMEZONE}:{end}",
-        f"SUMMARY:{config.CLINIC_NAME}",
+        f"SUMMARY:{config.BUSINESS_NAME}",
         f"DESCRIPTION:{description}",
-        f"LOCATION:{config.CLINIC_ADDRESS}",
+        f"LOCATION:{config.BUSINESS_ADDRESS}",
         f"STATUS:{status}",
-        f"ORGANIZER;CN={config.CLINIC_NAME}:mailto:{config.EMAIL_SENDER}",
+        f"ORGANIZER;CN={config.BUSINESS_NAME}:mailto:{config.EMAIL_SENDER}",
         f"ATTENDEE;CN={client_name};ROLE=REQ-PARTICIPANT;RSVP=TRUE:mailto:{client_email}",
         "END:VEVENT",
         "END:VCALENDAR",
@@ -86,10 +86,10 @@ def google_calendar_link(date: str, time: str, client_name: str) -> str:
     start, end = _ics_times(date, time)
     return (
         "https://calendar.google.com/calendar/render?action=TEMPLATE"
-        f"&text={quote(f'{config.CLINIC_NAME} - {client_name}', safe='')}"
+        f"&text={quote(f'{config.BUSINESS_NAME} - {client_name}', safe='')}"
         f"&dates={start}/{end}"
         f"&ctz={quote(config.TIMEZONE, safe='')}"
-        f"&location={quote(config.CLINIC_ADDRESS, safe='')}"
+        f"&location={quote(config.BUSINESS_ADDRESS, safe='')}"
     )
 
 
@@ -105,8 +105,8 @@ def build_email(
     date_text = format_date(date)
     new_date_text = format_date(new_date) if new_date else ""
     name = html.escape(client_name)
-    clinic = html.escape(config.CLINIC_NAME)
-    address = html.escape(config.CLINIC_ADDRESS)
+    business = html.escape(config.BUSINESS_NAME)
+    address = html.escape(config.BUSINESS_ADDRESS)
 
     def row(label: str, value: str, struck: bool = False) -> str:
         style = "text-decoration:line-through;color:#999" if struck else ""
@@ -119,10 +119,10 @@ def build_email(
     if email_type == "booking":
         subject = f"Appointment confirmed: {date_text} at {time}"
         title, badge, badge_color = "Appointment confirmed", "CONFIRMED", "#2e7d50"
-        rows = row("Date", date_text) + row("Time", time) + row("Location", f"{clinic}<br>{address}")
+        rows = row("Date", date_text) + row("Time", time) + row("Location", f"{business}<br>{address}")
         text = (
             f"Hello {client_name},\n\nYour appointment is confirmed.\n"
-            f"  Date: {date_text}\n  Time: {time}\n  Location: {config.CLINIC_NAME}, {config.CLINIC_ADDRESS}\n\n"
+            f"  Date: {date_text}\n  Time: {time}\n  Location: {config.BUSINESS_NAME}, {config.BUSINESS_ADDRESS}\n\n"
             "The attached .ics file adds it to your calendar.\n"
             "To change or cancel it, just reply to this email."
         )
@@ -143,12 +143,12 @@ def build_email(
             row("Previous", f"{date_text}, {time}", struck=True)
             + row("New date", new_date_text)
             + row("New time", new_time)
-            + row("Location", f"{clinic}<br>{address}")
+            + row("Location", f"{business}<br>{address}")
         )
         text = (
             f"Hello {client_name},\n\nYour appointment has been moved.\n"
             f"  Previous: {date_text} at {time}\n  New: {new_date_text} at {new_time}\n"
-            f"  Location: {config.CLINIC_NAME}, {config.CLINIC_ADDRESS}\n\n"
+            f"  Location: {config.BUSINESS_NAME}, {config.BUSINESS_ADDRESS}\n\n"
             "The attached .ics file updates it in your calendar."
         )
         link = google_calendar_link(new_date, new_time, client_name)
@@ -178,7 +178,7 @@ def build_email(
       {calendar_button}
     </td></tr>
     <tr><td style="padding:16px 32px 24px;border-top:1px solid #eee;font-size:13px;color:#888">
-      {clinic} &middot; Reply to this email if you have any questions.
+      {business} &middot; Reply to this email if you have any questions.
     </td></tr>
   </table>
 </body>

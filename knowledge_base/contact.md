@@ -1,6 +1,6 @@
 # Contact and Location
 
-> Example Hearing Clinic is fictional. All details below are made up for the demo.
+> Example Consulting is fictional. All details below are made up for the demo.
 
 ## Opening hours
 - Monday to Friday: 08:00 to 17:00.
@@ -9,7 +9,7 @@
 ## Location
 - 123 Example Street, Springfield.
 - Nearest bus stop: Central Station (lines 4 and 7), a 3-minute walk.
-- Step-free access and a hearing loop at reception.
+- Step-free access to the building.
 
 ## Contact
 - Phone: +1 555 0100

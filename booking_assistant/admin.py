@@ -66,7 +66,7 @@ def _load_or_create_profile(client: dict) -> tuple[str, str]:
     if not path.exists():
         knowledge_base.PROFILES_DIR.mkdir(parents=True, exist_ok=True)
         template = knowledge_base.PROFILES_DIR / PROFILE_TEMPLATE
-        text = template.read_text(encoding="utf-8") if template.exists() else "# Hearing profile - [FULL NAME]\n"
+        text = template.read_text(encoding="utf-8") if template.exists() else "# Client notes - [FULL NAME]\n"
         path.write_text(text.replace("[FULL NAME]", _full_name(client)), encoding="utf-8")
     if client.get("profile_file") != path.name:
         client_store.save_client(client["sid"], profile_file=path.name)
@@ -89,7 +89,7 @@ def login():
             session["admin"] = True
             return redirect(url_for("admin.dashboard"))
         flash("Wrong password.", "error")
-    return render_template("admin/login.html", clinic_name=config.CLINIC_NAME)
+    return render_template("admin/login.html", business_name=config.BUSINESS_NAME)
 
 
 @admin_bp.post("/logout")
@@ -121,7 +121,7 @@ def dashboard():
 
     return render_template(
         "admin/dashboard.html",
-        clinic_name=config.CLINIC_NAME,
+        business_name=config.BUSINESS_NAME,
         registered=registered,
         leads=leads,
         q=query,

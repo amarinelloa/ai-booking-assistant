@@ -91,7 +91,7 @@
 <body>
     <form class="card" method="post" action="{{ url_for('admin.login') }}">
         <h1>Admin panel</h1>
-        <p>{{ clinic_name }} · manage clients, profiles and limits.</p>
+        <p>{{ business_name }} · manage clients, profiles and limits.</p>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}

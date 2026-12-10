@@ -2,13 +2,13 @@ from booking_assistant import knowledge_base as kb
 
 
 def test_search_finds_prices():
-    results = kb.search("price of a hearing assessment")
+    results = kb.search("price of an initial consultation")
     assert results and results[0]["document"] == "services.md"
-    assert "75 EUR" in kb.search_knowledge_base("hearing assessment price")
+    assert "75 EUR" in kb.search_knowledge_base("initial consultation price")
 
 
 def test_search_never_returns_private_profiles():
-    documents = {r["document"] for r in kb.search("Jordan Demo earplugs concerts")}
+    documents = {r["document"] for r in kb.search("Jordan Demo online shop launch")}
     assert "U000001.md" not in documents
 
 

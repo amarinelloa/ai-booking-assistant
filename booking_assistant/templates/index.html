@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ clinic_name }} · AI booking assistant</title>
+    <title>{{ business_name }} · AI booking assistant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -205,7 +205,7 @@
             overflow: hidden;
         }
         .image-frame::after {
-            content: '👂';
+            content: '📅';
             font-size: 8rem;
             filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
         }
@@ -636,7 +636,7 @@
     <nav>
         <div class="logo">
             <span class="logo-leaf">♪</span>
-            <span>{{ clinic_name }}</span>
+            <span>{{ business_name }}</span>
         </div>
         <div class="nav-links">
             <a href="#services">Services</a>
@@ -649,8 +649,8 @@
     <!-- HERO -->
     <section class="hero">
         <div class="hero-content">
-            <span class="badge">Demo project · fictional clinic</span>
-            <h1>Better hearing, <em>booked in a minute</em>.</h1>
+            <span class="badge">Demo project · fictional business</span>
+            <h1>Your next appointment, <em>booked in a minute</em>.</h1>
             <p class="subtitle">
                 Ask our AI assistant about services and prices, check free times and book,
                 move or cancel your appointment, all in one chat.
@@ -666,7 +666,7 @@
             <div class="floating-card card-1">
                 <div class="icon">🔊</div>
                 <div>
-                    <div style="color: var(--text-soft); font-size: 0.75rem;">Hearing check</div>
+                    <div style="color: var(--text-soft); font-size: 0.75rem;">First consultation</div>
                     <div>60 minutes</div>
                 </div>
             </div>
@@ -683,37 +683,37 @@
     <!-- SERVICES -->
     <section class="services" id="services">
         <h2>Our services</h2>
-        <p class="lead">Hearing assessments, hearing-aid support and follow-up care.</p>
+        <p class="lead">Consultations, follow-ups and reviews, in person or online.</p>
 
         <div class="service-grid">
             <div class="service-card">
-                <div class="service-icon">🎧</div>
-                <h3>Hearing assessment</h3>
-                <p>A full hearing check with clear results and next steps.</p>
+                <div class="service-icon">💬</div>
+                <h3>Initial consultation</h3>
+                <p>A first meeting to understand your needs and agree on next steps.</p>
             </div>
             <div class="service-card">
-                <div class="service-icon">🦻</div>
-                <h3>Hearing-aid fitting</h3>
-                <p>Fine-tuning and configuration for natural, comfortable sound.</p>
+                <div class="service-icon">🔁</div>
+                <h3>Follow-up sessions</h3>
+                <p>Short check-ins to review progress and adjust the plan.</p>
             </div>
             <div class="service-card">
-                <div class="service-icon">🛠️</div>
-                <h3>Care and maintenance</h3>
-                <p>Cleaning, checks and guidance to keep your devices working well.</p>
+                <div class="service-icon">📄</div>
+                <h3>Document reviews</h3>
+                <p>A detailed look at the documents or results you share with us.</p>
             </div>
             <div class="service-card">
-                <div class="service-icon">👂</div>
-                <h3>Hearing protection</h3>
-                <p>Custom ear protection for music, work and sport.</p>
+                <div class="service-icon">💻</div>
+                <h3>Online appointments</h3>
+                <p>Most sessions are also available by video call.</p>
             </div>
         </div>
     </section>
 
     <!-- FOOTER -->
     <footer id="contact">
-        <p style="font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; color: white;">{{ clinic_name }}</p>
-        <p>📍 {{ clinic_address }} · Monday to Friday, 08:00–17:00</p>
-        <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.6;">Demo website for an open-source AI booking assistant. The clinic is fictional.</p>
+        <p style="font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; color: white;">{{ business_name }}</p>
+        <p>📍 {{ business_address }} · Monday to Friday, 08:00–17:00</p>
+        <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.6;">Demo website for an open-source AI booking assistant. The business is fictional.</p>
     </footer>
 
     <!-- CHAT BUBBLE -->
@@ -740,9 +740,9 @@
         <div class="chat-messages" id="chat-messages">
             <div class="message bot-message">
                 {% if client_name %}
-                Welcome back, {{ client_name }}! I can help you book, move or cancel an appointment, or answer questions about the clinic.
+                Welcome back, {{ client_name }}! I can help you book, move or cancel an appointment, or answer questions about our services.
                 {% else %}
-                Hi! I'm the {{ clinic_name }} assistant. Would you like to book a hearing check or see which times are free? Just tell me which day suits you.
+                Hi! I'm the {{ business_name }} assistant. Would you like to book an appointment or see which times are free? Just tell me which day suits you.
                 {% endif %}
             </div>
             <div class="typing-indicator" id="typing">
@@ -854,7 +854,7 @@
                 const line = rawLine.trim();
                 let match;
                 if (!line) { closeList(); html += '<div class="bot-paragraph"></div>'; continue; }
-                if ((match = line.match(/^\[(Personal profile.+)\]$/))) { closeList(); html += `<div class="bot-source-badge">${match[1]}</div>`; continue; }
+                if ((match = line.match(/^\[(Client notes.+)\]$/))) { closeList(); html += `<div class="bot-source-badge">${match[1]}</div>`; continue; }
                 if ((match = line.match(/^###\s+(.+)$/))) { closeList(); html += `<div class="bot-heading-3">${match[1]}</div>`; continue; }
                 if ((match = line.match(/^##\s+(.+)$/))) { closeList(); html += `<div class="bot-heading-2">${match[1]}</div>`; continue; }
                 if ((match = line.match(/^#\s+(.+)$/))) { closeList(); html += `<div class="bot-heading-1">${match[1]}</div>`; continue; }

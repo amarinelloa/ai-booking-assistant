@@ -1,23 +1,23 @@
-# Hearing Services and Prices
+# Services and Prices
 
-> Example prices for the demo clinic. Edit this file to match your own business.
+> Example services and prices for the demo business. Edit this file to match your own business.
 
-## Initial hearing assessment
+## Initial consultation
 - Duration: 60 minutes.
 - Price: 75 EUR.
-- Includes an interview, ear inspection (otoscopy), a pure-tone hearing test and recommendations.
+- A first meeting to understand your needs, review your situation and agree on next steps.
 
-## Follow-up hearing check
+## Follow-up session
 - Duration: 30 minutes.
 - Price: 45 EUR.
-- For tracking progress, checking how you are adapting, and reviewing new symptoms.
+- For reviewing progress, answering new questions and adjusting the plan.
 
-## Hearing-aid support session
+## Review session
 - Duration: 45 minutes.
 - Price: 55 EUR.
-- Includes a fit and comfort review, cleaning guidance and settings optimization.
+- A detailed review of documents or results you share with us beforehand.
 
-## Service packs
+## Session packs
 - 3 follow-up sessions: 120 EUR.
 - 6 follow-up sessions: 225 EUR.
 - Packs are valid for 6 months from the purchase date.

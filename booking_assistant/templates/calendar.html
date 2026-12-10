@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ clinic_name }} · Availability</title>
+    <title>{{ business_name }} · Availability</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -311,8 +311,8 @@
 <body>
     <div class="container">
         <a href="{{ url_for('index') }}" class="back-link" style="text-decoration:none;">← Back to home</a>
-        <h1>{{ clinic_name }} · Availability</h1>
-        <p class="lead">Pick a day to see free times for a hearing check or hearing-aid appointment.</p>
+        <h1>{{ business_name }} · Availability</h1>
+        <p class="lead">Pick a day to see free appointment times.</p>
 
         <div class="day-tabs" id="day-tabs"></div>
 
@@ -395,7 +395,7 @@
                     return;
                 }
                 if (!data.slots || data.slots.length === 0) {
-                    showStatus('The clinic is closed on this day.');
+                    showStatus('We are closed on this day.');
                     return;
                 }
                 const grid = document.createElement('div');

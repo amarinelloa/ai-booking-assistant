@@ -34,9 +34,9 @@ def _path_env(name: str, default: str) -> Path:
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
-# --- Clinic -----------------------------------------------------------------
-CLINIC_NAME = os.getenv("CLINIC_NAME", "Example Hearing Clinic")
-CLINIC_ADDRESS = os.getenv("CLINIC_ADDRESS", "123 Example Street, Springfield")
+# --- Business ---------------------------------------------------------------
+BUSINESS_NAME = os.getenv("BUSINESS_NAME", "Example Consulting")
+BUSINESS_ADDRESS = os.getenv("BUSINESS_ADDRESS", "123 Example Street, Springfield")
 TIMEZONE = os.getenv("TIMEZONE", "Europe/Madrid")
 
 # --- Opening hours and appointment length -----------------------------------

@@ -4,7 +4,7 @@ Create a demo client so you can try the private area right away.
     python scripts/seed_demo_data.py
 
 Demo login:  user number U000001  /  password demo1234
-Its hearing profile is knowledge_base/profiles/U000001.md (fictional).
+Its private notes are in knowledge_base/profiles/U000001.md (fictional).
 """
 
 import sys
