@@ -28,6 +28,26 @@ an in-memory fake and every test gets its own temporary database.
 5. Update the README, `.env.example` or docs if behavior or configuration changes.
 6. Open a pull request and fill in the template.
 
+## Dependencies
+
+Versions are pinned, so every install and every CI run gets exactly the same packages.
+
+- `requirements.in` and `requirements-dev.in` list what we depend on directly, with the
+  version ranges we accept. **Edit these.**
+- `requirements.txt` and `requirements-dev.txt` are generated lock files with exact versions
+  for everything, including indirect dependencies. **Don't edit them by hand.**
+
+After changing a `.in` file, regenerate the locks with [uv](https://docs.astral.sh/uv/):
+
+```bash
+scripts/lock_dependencies.sh            # add or remove what changed, keep other versions
+scripts/lock_dependencies.sh --upgrade  # move everything to the newest allowed versions
+```
+
+The locks are universal: one file serves every Python version from 3.10 and every OS.
+For example, google-genai 3.x needs Python 3.11+, so Python 3.10 gets 2.x. CI fails if
+the locks don't match the `.in` files.
+
 ## Guidelines
 
 - **Everything in English:** code, comments, docs and user-facing text.

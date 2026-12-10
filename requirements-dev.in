@@ -1,0 +1,6 @@
+# Development tools, on top of the app's dependencies.
+# Edit this file, then run scripts/lock_dependencies.sh to update requirements-dev.txt.
+-r requirements.in
+-c requirements.txt
+pytest>=8.0
+ruff>=0.6

@@ -1,0 +1,9 @@
+# Direct dependencies, with the version ranges we accept.
+# Edit this file, then run scripts/lock_dependencies.sh to update requirements.txt.
+Flask>=3.0,<4
+google-genai>=1.0
+google-api-python-client>=2.100
+google-auth>=2.23
+google-auth-oauthlib>=1.1
+python-dotenv>=1.0
+gunicorn>=21.2

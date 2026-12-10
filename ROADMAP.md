@@ -15,12 +15,12 @@ open an issue with the **Feature request** template.
 - Rate limiting per client
 - Offline test suite and CI (lint + tests on Python 3.10–3.13)
 
-## 🔧 Hardening (in progress, one step at a time)
+## ✅ Hardening (done)
 
-Found in a full code review. Each step ships with offline tests.
+Found in a full code review and fixed one step at a time, each with tests.
 
-1. [x] **Persistent chat history:** chats live in a Python dictionary today, so
-       they are never freed, are lost on restart, and break with several server
+1. [x] **Persistent chat history:** chats lived in a Python dictionary, so
+       they were never freed, were lost on restart, and broke with several server
        processes. Store the history in SQLite and rebuild the Gemini session for
        each message, with a fresh system prompt (today's date, logged-in state).
 2. [x] **Password lockout:** lock a user number for 15 minutes after 5 wrong
@@ -34,7 +34,7 @@ Found in a full code review. Each step ships with offline tests.
 6. [x] **CSRF protection** for the admin forms.
 7. [x] **Evaluation set:** scripted conversations run against the real Gemini
        model, checking it still calls the right tools after prompt changes.
-8. [ ] **Pinned dependencies:** a lock file so every install gets the same versions.
+8. [x] **Pinned dependencies:** a lock file so every install gets the same versions.
 
 ## 🔜 Next
 

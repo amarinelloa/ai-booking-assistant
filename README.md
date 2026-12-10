@@ -129,7 +129,9 @@ booking_assistant/
 └── templates/                  Chat page, calendar page, admin pages
 knowledge_base/                 Markdown documents the agent can search
 └── profiles/                   Private client notes (git-ignored, except the demo)
-scripts/                        Demo data, Google Tasks auth, model list
+scripts/                        Demo data, Google Tasks auth, model list, dependency locking
+requirements*.in                Direct dependencies (edit these)
+requirements*.txt               Pinned lock files, generated from the .in files
 tests/                          Pytest suite (no network or API key needed)
 evals/                          Evaluation set: scripted conversations against real Gemini
 docs/                           Architecture, Google setup, example conversations
