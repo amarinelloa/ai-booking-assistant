@@ -39,6 +39,7 @@ def test_check_availability_reports_calendar_outage(fake_calendar):
 
 def test_anonymous_visitor_can_book(tools, fake_calendar):
     date = next_weekday(2)
+    tools["update_client_data"](phone="+1 555 0199")
     result = tools["book_appointment"](date, "10:00", "Sam Rivera")
 
     assert result.startswith("SUCCESS")
@@ -89,7 +90,8 @@ def test_personal_profile_after_login(tools, registered_client):
 def test_update_client_data_validates_email(tools):
     assert tools["update_client_data"]().startswith("ERROR")
     assert tools["update_client_data"](email="not-an-email").startswith("ERROR")
-    assert tools["update_client_data"](first_name="Sam", phone="555").startswith("SUCCESS")
+    assert tools["update_client_data"](phone="555").startswith("ERROR")  # too short to be real
+    assert tools["update_client_data"](first_name="Sam", phone="+1 555 0199").startswith("SUCCESS")
     assert client_store.get_client(BROWSER)["first_name"] == "Sam"
 
 
@@ -158,3 +160,13 @@ def test_successful_login_resets_the_failure_count(tools, registered_client):
 
 def test_password_without_user_number_asks_for_it(tools):
     assert "user number first" in tools["log_in"](password="demo1234")
+
+
+def test_booking_needs_a_phone_number_or_email(tools, fake_calendar):
+    date = next_weekday(2)
+    refused = tools["book_appointment"](date, "10:00", "Sam Rivera")
+    assert "phone number or email is required" in refused
+    assert fake_calendar.events == {}  # nothing was written to the calendar
+
+    tools["update_client_data"](email="sam@example.com")
+    assert tools["book_appointment"](date, "10:00", "Sam Rivera").startswith("SUCCESS")

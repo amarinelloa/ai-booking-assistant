@@ -137,7 +137,7 @@ docs/                           Architecture, Google setup, example conversation
 
 ```bash
 pip install -r requirements-dev.txt
-pytest           # 64 tests, run offline with a fake calendar and a temporary database
+pytest           # 67 tests, run offline with a fake calendar and a temporary database
 ruff check .     # lint
 ruff format .    # format
 ```

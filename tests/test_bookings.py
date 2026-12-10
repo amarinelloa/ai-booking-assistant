@@ -5,6 +5,12 @@ import time
 from booking_assistant import bookings, client_store
 
 
+def reachable(*sids: str) -> None:
+    """Give these clients a phone number, which booking requires."""
+    for sid in sids:
+        client_store.save_client(sid, phone="+1 555 0100")
+
+
 def next_weekday(offset_days: int) -> str:
     day = dt.date.today() + dt.timedelta(days=offset_days)
     while day.weekday() >= 5:
@@ -23,6 +29,7 @@ def test_only_one_of_many_simultaneous_bookings_wins(fake_calendar, monkeypatch)
 
     monkeypatch.setattr(bookings.calendar_service, "get_free_slots", get_free_slots)
     date = next_weekday(3)
+    reachable(*(f"visitor-{n}" for n in range(8)))
     start = threading.Barrier(8)
     results: list[str] = []
 
@@ -44,6 +51,7 @@ def test_only_one_of_many_simultaneous_bookings_wins(fake_calendar, monkeypatch)
 
 def test_the_slot_is_released_after_booking_and_after_errors(fake_calendar):
     date = next_weekday(3)
+    reachable("a", "b")
     fake_calendar.reachable = False
     assert bookings.book("a", date, "10:00", "Sam")[0] == bookings.UNREACHABLE
     fake_calendar.reachable = True
@@ -62,7 +70,17 @@ def test_a_stale_claim_from_a_crashed_request_expires(monkeypatch):
 
 def test_reschedule_respects_a_held_slot(fake_calendar):
     date = next_weekday(3)
+    reachable("a")
     bookings.book("a", date, "10:00", "Sam")
     client_store.claim_slot(date, "11:00")  # someone else is booking 11:00 right now
     ok, message = bookings.reschedule("a", date, "10:00", date, "11:00")
     assert not ok and "not available" in message
+
+
+def test_contact_details_are_required_and_parsed():
+    assert bookings.book("nobody", next_weekday(3), "10:00", "Sam") == (bookings.NEEDS_CONTACT, None)
+    assert client_store.parse_contact("sam@example.com") == {"email": "sam@example.com"}
+    assert client_store.parse_contact(" +34 (93) 555-01-99 ") == {"phone": "+34 (93) 555-01-99"}
+    assert client_store.parse_contact("sam@") is None
+    assert client_store.parse_contact("555") is None
+    assert client_store.parse_contact("call me maybe") is None

@@ -100,8 +100,9 @@ KNOWLEDGE
 BOOKING A NEW APPOINTMENT
 1. Ask for the preferred day if it is not clear, then call check_availability.
 2. Show every free time as a button using exactly this format: [btn:HH:MM]. Never list times as plain text.
-3. You need: date, time, first name, last name and phone number. Ask only for what is missing,
-   and save new details with update_client_data.
+3. You need: date, time, first name, last name, and a phone number or email (so the team can
+   reach the client). Ask only for what is missing, and save new details with update_client_data.
+   book_appointment refuses to book without a phone number or email.
 4. Confirm the date (with its weekday from the table) and time, then call book_appointment.
 
 MANAGING EXISTING BOOKINGS

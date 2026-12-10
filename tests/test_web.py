@@ -41,7 +41,7 @@ def test_availability_hides_past_times_and_flags_closed_days(client, fake_calend
 
 
 def test_book_api_prevents_double_booking(client, fake_calendar):
-    payload = {"date": next_wednesday(), "time": "09:00", "name": "Sam Rivera"}
+    payload = {"date": next_wednesday(), "time": "09:00", "name": "Sam Rivera", "contact": "sam@example.com"}
     assert client.post("/api/book", json=payload).get_json()["ok"] is True
     assert client.post("/api/book", json=payload).status_code == 409
     assert client.post("/api/book", json={"date": payload["date"]}).status_code == 400
@@ -160,3 +160,17 @@ def test_admin_login_locks_after_five_wrong_passwords(client, admin_password):
     assert "Too many wrong passwords" in locked.get_data(as_text=True)
     other_ip = client.post("/admin/login", data={"password": admin_password}, environ_base={"REMOTE_ADDR": "10.0.0.9"})
     assert other_ip.status_code == 302
+
+
+def test_book_api_requires_and_saves_contact(client, fake_calendar):
+    slot = {"date": next_wednesday(), "time": "11:00", "name": "Sam Rivera"}
+    missing = client.post("/api/book", json=slot)
+    assert missing.status_code == 400 and "phone number or email" in missing.get_json()["error"]
+    assert client.post("/api/book", json={**slot, "contact": "not valid"}).status_code == 400
+
+    assert client.post("/api/book", json={**slot, "contact": "+1 555 0199"}).get_json()["ok"] is True
+    with client.session_transaction() as s:
+        assert client_store.get_client(s["sid"])["phone"] == "+1 555 0199"
+
+    # Next time the saved number is enough.
+    assert client.post("/api/book", json={**slot, "time": "12:00"}).get_json()["ok"] is True

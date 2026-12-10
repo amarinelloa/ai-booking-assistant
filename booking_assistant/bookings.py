@@ -21,6 +21,7 @@ BOOKED = "booked"
 TAKEN = "taken"  # someone else has (or is just taking) this time
 UNREACHABLE = "unreachable"  # Google Calendar did not answer
 FAILED = "failed"  # the calendar refused to create the event
+NEEDS_CONTACT = "needs_contact"  # the client has no phone number or email yet
 
 
 @contextmanager
@@ -48,9 +49,14 @@ def book(
 ) -> tuple[str, str | None]:
     """Book a slot if it is still free. Returns (result, calendar event id).
 
+    The client must have a phone number or email first, so the team can reach
+    them. This is checked here, in code, not only asked for in the prompt.
+
     The name is saved on the client only if they have none yet, so a client who
     books for someone else keeps their own name.
     """
+    if not client_store.has_contact(client_store.get_client(client_sid)):
+        return NEEDS_CONTACT, None
     with hold_slot(date, time) as held:
         if not held:
             return TAKEN, None

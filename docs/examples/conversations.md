@@ -42,7 +42,7 @@ The `[btn:HH:MM]` markers the model writes become clickable buttons in the chat.
 
 > **You:** *(clicks 10:00)*
 >
-> **Assistant:** Great. To book it, I need your first name, last name and phone number.
+> **Assistant:** Great. To book it, I need your first name, last name, and a phone number or email.
 >
 > **You:** Sam Rivera, +1 555 0199
 >

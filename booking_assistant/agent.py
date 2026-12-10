@@ -13,14 +13,12 @@ Tools that touch a client's data are built per browser session (see
 from __future__ import annotations
 
 import datetime as dt
-import re
 from collections.abc import Callable
 
 from booking_assistant import bookings, calendar_service, client_store, config, email_service, tasks_service
 from booking_assistant.instructions import build_system_instructions
 from booking_assistant.knowledge_base import find_profile_file, read_profile, search_knowledge_base
 
-_EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
 _genai_client = None
 
 
@@ -191,6 +189,11 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
             return f"ERROR: {date} at {time} is no longer free. Check availability again."
         if result == bookings.UNREACHABLE:
             return "ERROR: the calendar is not reachable right now."
+        if result == bookings.NEEDS_CONTACT:
+            return (
+                "ERROR: a phone number or email is required before booking. Ask the client for one, "
+                "save it with update_client_data, then call book_appointment again."
+            )
         return "ERROR: the appointment could not be saved in the calendar."
 
     def cancel_appointment(date: str, time: str) -> str:
@@ -241,10 +244,12 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
         """
         if not any((first_name, last_name, phone, email)):
             return "ERROR: give at least one field."
-        if email and not _EMAIL_RE.match(email.strip()):
+        if email and not client_store.is_valid_email(email):
             return "ERROR: that email address does not look valid. Ask the client again."
+        if phone and not client_store.is_valid_phone(phone):
+            return "ERROR: that phone number does not look valid. Ask the client again."
         client_store.save_client(
-            acting_sid(), first_name=first_name, last_name=last_name, phone=phone, email=email.strip()
+            acting_sid(), first_name=first_name, last_name=last_name, phone=phone.strip(), email=email.strip()
         )
         return "SUCCESS: client details saved."
 
@@ -283,7 +288,7 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
         client_email = client_email.strip()
         if email_type not in email_service.EMAIL_TYPES:
             return "ERROR: email_type must be 'booking', 'cancellation' or 'change'."
-        if not _EMAIL_RE.match(client_email):
+        if not client_store.is_valid_email(client_email):
             return "ERROR: invalid email address. Ask the client again."
         if email_type == "change" and not (new_date and new_time):
             return "ERROR: a change email needs new_date and new_time."

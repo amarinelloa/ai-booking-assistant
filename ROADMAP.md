@@ -27,7 +27,7 @@ Found in a full code review. Each step ships with offline tests.
        passwords in the chat, and limit admin login attempts.
 3. [x] **No double bookings:** hold a lock around "check the slot, then create
        the event", so two people can't take the same time at once.
-4. [ ] **Contact details enforced in code:** `book_appointment` refuses to book
+4. [x] **Contact details enforced in code:** `book_appointment` refuses to book
        until the client has a phone number or email, instead of trusting the prompt.
 5. [ ] **Reuse the Google Calendar connection** instead of building a new one on
        every call.

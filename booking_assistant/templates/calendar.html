@@ -333,6 +333,8 @@
             <p class="when" id="modal-when">—</p>
             <label for="modal-name">Full name</label>
             <input type="text" id="modal-name" placeholder="e.g. Alex Smith" maxlength="80">
+            <label for="modal-contact">Phone or email</label>
+            <input type="text" id="modal-contact" placeholder="e.g. +1 555 0100 or alex@example.com" maxlength="120" autocomplete="email">
             <div class="modal-msg" id="modal-msg"></div>
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeModal()">Cancel</button>
@@ -455,7 +457,9 @@
         }
 
         modalEl.addEventListener('click', (e) => { if (e.target === modalEl) closeModal(); });
-        modalName.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmBooking(); });
+        const modalContact = document.getElementById('modal-contact');
+        modalName.addEventListener('keydown', (e) => { if (e.key === 'Enter') modalContact.focus(); });
+        modalContact.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmBooking(); });
 
         async function confirmBooking() {
             const name = modalName.value.trim();
@@ -470,7 +474,7 @@
                 const res = await fetch('/api/book', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ...selectedSlot, name })
+                    body: JSON.stringify({ ...selectedSlot, name, contact: modalContact.value.trim() })
                 });
                 const data = await res.json();
                 if (data.ok) {

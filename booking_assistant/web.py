@@ -116,7 +116,17 @@ def create_app() -> Flask:
             return jsonify(ok=False, error="Name is too long."), 400
 
         sid = _browser_sid()
-        result, _ = bookings.book(_client_sid(sid), date, time, name)
+        client_sid = _client_sid(sid)
+        contact = payload.get("contact")
+        if isinstance(contact, str) and contact.strip():
+            details = client_store.parse_contact(contact)
+            if not details:
+                return jsonify(ok=False, error="That phone number or email doesn't look right."), 400
+            client_store.save_client(client_sid, **details)
+
+        result, _ = bookings.book(client_sid, date, time, name)
+        if result == bookings.NEEDS_CONTACT:
+            return jsonify(ok=False, error="Please add a phone number or email so we can reach you."), 400
         if result == bookings.TAKEN:
             return jsonify(ok=False, error="This time is no longer available."), 409
         if result == bookings.UNREACHABLE:

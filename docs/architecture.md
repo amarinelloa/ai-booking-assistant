@@ -90,6 +90,10 @@ and a claim older than two minutes is ignored, so a crashed request can't block
 a slot. Because the lock is in the database, it works across several server
 processes. The web calendar and the chat both book through this one function.
 
+Every booking also needs a way to reach the client: `bookings.book()` refuses
+(`NEEDS_CONTACT`) until the client has a phone number or email saved. The
+prompt asks for one too, but the rule lives in code, so the model can't skip it.
+
 It only covers bookings made through this app: an event someone adds directly
 in Google Calendar in the same second can still overlap.
 

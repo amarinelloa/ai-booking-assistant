@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 import secrets
 import sqlite3
 import time
@@ -38,6 +39,34 @@ _CLIENT_COLUMNS = (
 )
 _BOOKING_COLUMNS = "id, date, time, name, event_id, status, created_at"
 _PBKDF2_ITERATIONS = 200_000
+_EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
+_PHONE_RE = re.compile(r"^\+?[\d\s().-]{6,25}$")
+
+
+def is_valid_email(value: str) -> bool:
+    return bool(_EMAIL_RE.match(value.strip()))
+
+
+def is_valid_phone(value: str) -> bool:
+    """Loose check: digits with optional +, spaces, dots, dashes or brackets, at least 6 digits."""
+    value = value.strip()
+    return bool(_PHONE_RE.match(value)) and sum(c.isdigit() for c in value) >= 6
+
+
+def parse_contact(value: str) -> dict | None:
+    """Read "a phone number or an email" typed in one field.
+
+    Returns {"email": ...} or {"phone": ...}, or None if it is neither.
+    """
+    value = value.strip()
+    if "@" in value:
+        return {"email": value} if is_valid_email(value) else None
+    return {"phone": value} if is_valid_phone(value) else None
+
+
+def has_contact(client: dict | None) -> bool:
+    """True if the client can be reached: they have a phone number or an email."""
+    return bool(client and (client.get("phone") or client.get("email")))
 
 
 @contextmanager
