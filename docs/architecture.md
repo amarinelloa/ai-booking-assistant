@@ -90,12 +90,21 @@ and a claim older than two minutes is ignored, so a crashed request can't block
 a slot. Because the lock is in the database, it works across several server
 processes. The web calendar and the chat both book through this one function.
 
+It only covers bookings made through this app: an event someone adds directly
+in Google Calendar in the same second can still overlap.
+
 Every booking also needs a way to reach the client: `bookings.book()` refuses
 (`NEEDS_CONTACT`) until the client has a phone number or email saved. The
 prompt asks for one too, but the rule lives in code, so the model can't skip it.
 
-It only covers bookings made through this app: an event someone adds directly
-in Google Calendar in the same second can still overlap.
+## Google Calendar connection
+
+`calendar_service.connect_calendar()` reuses its connection. The service-account
+credentials are loaded once and shared, so their access token (valid for an
+hour, refreshed automatically) is reused instead of fetched before every
+request. The API client itself is kept **per thread**, because it is not
+thread-safe. A failed connection is not cached, so the next call tries again.
+
 
 Login takes two chat messages (user number, then password). The pending
 number is stored server-side, so the model doesn't have to remember it.

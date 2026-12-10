@@ -18,6 +18,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the chat now share this one booking path.
 - Every booking needs a phone number or email, enforced in code, not only asked for in
   the prompt. The calendar page has a new "Phone or email" field. Phone numbers are validated.
+- The Google Calendar connection is reused: credentials (and their access token) are loaded
+  once instead of on every request, and each thread keeps its own API client.
 - "Today" is computed in the business timezone, not the server's.
 - The demo is now a neutral consulting business instead of a hearing-care clinic.
 - `CLINIC_NAME` / `CLINIC_ADDRESS` are renamed to `BUSINESS_NAME` / `BUSINESS_ADDRESS`.

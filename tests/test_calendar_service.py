@@ -1,5 +1,7 @@
 import datetime as dt
 
+import pytest
+
 from booking_assistant import calendar_service as cal
 
 WEDNESDAY = "2026-05-13"
@@ -64,3 +66,60 @@ def test_invalid_dates_have_no_free_slots():
     assert not cal.is_valid_date(20260513)
     assert cal.get_free_slots("not-a-date") == []
     assert cal.get_free_slots(SATURDAY) == []
+
+
+@pytest.fixture
+def counted_connection(monkeypatch):
+    """Count how often credentials are loaded and API clients are built."""
+    from google.oauth2 import service_account
+    from googleapiclient import discovery
+
+    counts = {"credentials": 0, "build": 0, "fail": False}
+
+    def load(path, scopes):
+        if counts["fail"]:
+            raise FileNotFoundError(path)
+        counts["credentials"] += 1
+        return object()
+
+    def build(*args, **kwargs):
+        counts["build"] += 1
+        return object()
+
+    monkeypatch.setattr(service_account.Credentials, "from_service_account_file", load)
+    monkeypatch.setattr(discovery, "build", build)
+    cal.reset_connection()
+    yield counts
+    cal.reset_connection()
+
+
+def test_connection_is_reused(counted_connection):
+    first = cal.connect_calendar()
+    assert cal.connect_calendar() is first
+    assert counted_connection == {"credentials": 1, "build": 1, "fail": False}
+
+
+def test_each_thread_gets_its_own_client_but_shares_credentials(counted_connection):
+    import threading
+
+    here = cal.connect_calendar()
+    there = []
+    thread = threading.Thread(target=lambda: there.append(cal.connect_calendar()))
+    thread.start()
+    thread.join()
+
+    assert there[0] is not here  # API clients are not thread-safe
+    assert counted_connection["credentials"] == 1
+    assert counted_connection["build"] == 2
+
+
+def test_failed_connection_is_retried_and_reset_rebuilds(counted_connection):
+    counted_connection["fail"] = True
+    assert cal.connect_calendar() is None
+    counted_connection["fail"] = False
+    first = cal.connect_calendar()
+    assert first is not None
+
+    cal.reset_connection()
+    assert cal.connect_calendar() is not first
+    assert counted_connection["credentials"] == 2

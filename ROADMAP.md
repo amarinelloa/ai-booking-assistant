@@ -29,7 +29,7 @@ Found in a full code review. Each step ships with offline tests.
        the event", so two people can't take the same time at once.
 4. [x] **Contact details enforced in code:** `book_appointment` refuses to book
        until the client has a phone number or email, instead of trusting the prompt.
-5. [ ] **Reuse the Google Calendar connection** instead of building a new one on
+5. [x] **Reuse the Google Calendar connection** instead of building a new one on
        every call.
 6. [ ] **CSRF protection** for the admin forms.
 7. [ ] **Evaluation set:** scripted conversations run against the real Gemini

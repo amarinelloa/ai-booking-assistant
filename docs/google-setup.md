@@ -34,6 +34,8 @@ TIMEZONE=Europe/Madrid
 Any event in that calendar (including ones you add by hand) blocks the
 matching slots.
 
+The key file is read once and kept in memory. If you replace it, restart the app.
+
 ## 3. Email confirmations (optional)
 
 Emails are sent through Gmail with an **app password** (your normal password

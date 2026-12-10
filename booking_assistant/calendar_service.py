@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import logging
 import re
+import threading
 from zoneinfo import ZoneInfo
 
 from booking_assistant import config
@@ -158,19 +159,53 @@ def _appointment_times(date_str: str, time_str: str) -> tuple[str, str]:
 # --- Google Calendar API --------------------------------------------------------
 
 
+# The connection is reused instead of rebuilt on every call:
+# - The credentials are loaded once and shared. They hold the access token, which
+#   Google lets us reuse for an hour (it refreshes itself). Loading them again on
+#   every call meant an extra round trip to Google's token server per request.
+# - The API client is kept per thread, because it is not thread-safe (it uses
+#   httplib2) and Flask serves requests on several threads.
+# A failed connection is not cached, so the next call tries again.
+_credentials = None
+_credentials_lock = threading.Lock()
+_generation = 0  # bumped by reset_connection(), so every thread rebuilds its client
+_local = threading.local()
+
+
+def _get_credentials():
+    global _credentials
+    with _credentials_lock:
+        if _credentials is None:
+            from google.oauth2 import service_account
+
+            _credentials = service_account.Credentials.from_service_account_file(
+                str(config.GOOGLE_SERVICE_ACCOUNT_FILE), scopes=SCOPES
+            )
+        return _credentials
+
+
 def connect_calendar():
-    """Return a Google Calendar API client, or None if it cannot connect."""
+    """Return this thread's Google Calendar API client, or None if it cannot connect."""
+    service = getattr(_local, "service", None)
+    if service is not None and getattr(_local, "generation", None) == _generation:
+        return service
     try:
-        from google.oauth2 import service_account
         from googleapiclient.discovery import build
 
-        creds = service_account.Credentials.from_service_account_file(
-            str(config.GOOGLE_SERVICE_ACCOUNT_FILE), scopes=SCOPES
-        )
-        return build("calendar", "v3", credentials=creds, cache_discovery=False)
+        service = build("calendar", "v3", credentials=_get_credentials(), cache_discovery=False)
     except Exception:
         log.exception("Could not connect to Google Calendar")
         return None
+    _local.service, _local.generation = service, _generation
+    return service
+
+
+def reset_connection() -> None:
+    """Forget the cached credentials and clients (after changing the key file, and in tests)."""
+    global _credentials, _generation
+    with _credentials_lock:
+        _credentials = None
+        _generation += 1
 
 
 def get_day_events(service, date_str: str) -> list[dict]:
