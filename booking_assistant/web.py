@@ -115,14 +115,13 @@ def create_app() -> Flask:
         if len(name) > 80:
             return jsonify(ok=False, error="Name is too long."), 400
 
-        free = calendar_service.get_free_slots(date)
-        if free is None:
-            return jsonify(ok=False, error="The calendar is not reachable right now."), 503
-        if time not in free:
-            return jsonify(ok=False, error="This time is no longer available."), 409
-
         sid = _browser_sid()
-        if not bookings.book(_client_sid(sid), date, time, name):
+        result, _ = bookings.book(_client_sid(sid), date, time, name)
+        if result == bookings.TAKEN:
+            return jsonify(ok=False, error="This time is no longer available."), 409
+        if result == bookings.UNREACHABLE:
+            return jsonify(ok=False, error="The calendar is not reachable right now."), 503
+        if result != bookings.BOOKED:
             return jsonify(ok=False, error="The booking could not be created."), 500
 
         response = jsonify(ok=True, message=f"Booked for {name} on {date} at {time}.")

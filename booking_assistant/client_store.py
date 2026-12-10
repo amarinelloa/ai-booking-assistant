@@ -112,6 +112,13 @@ def init_db() -> None:
             CREATE INDEX IF NOT EXISTS idx_chat_messages_sid ON chat_messages(browser_sid, id);
             CREATE INDEX IF NOT EXISTS idx_chat_messages_ts ON chat_messages(ts);
 
+            CREATE TABLE IF NOT EXISTS slot_claims (
+                date TEXT NOT NULL,
+                time TEXT NOT NULL,
+                ts   INTEGER NOT NULL,
+                PRIMARY KEY (date, time)
+            );
+
             CREATE TABLE IF NOT EXISTS login_failures (
                 id  INTEGER PRIMARY KEY AUTOINCREMENT,
                 key TEXT NOT NULL,
@@ -453,6 +460,30 @@ def prune_chat_history(max_age_seconds: int) -> int:
     """Delete messages older than `max_age_seconds`. Returns how many were deleted."""
     with _connect() as con:
         return con.execute("DELETE FROM chat_messages WHERE ts < ?", (_now() - max_age_seconds,)).rowcount
+
+
+# --- Slot claims ------------------------------------------------------------------
+# A claim is a short lock on one date and time, shared by every server process.
+
+
+def claim_slot(date: str, time_: str, stale_seconds: int = 120) -> bool:
+    """Try to claim a slot. Returns False if someone else holds it right now.
+
+    Claims older than `stale_seconds` are ignored, so a crashed request can't
+    block a slot forever.
+    """
+    with _connect() as con:
+        con.execute("DELETE FROM slot_claims WHERE ts < ?", (_now() - stale_seconds,))
+        try:
+            con.execute("INSERT INTO slot_claims (date, time, ts) VALUES (?, ?, ?)", (date, time_, _now()))
+        except sqlite3.IntegrityError:
+            return False
+    return True
+
+
+def release_slot(date: str, time_: str) -> None:
+    with _connect() as con:
+        con.execute("DELETE FROM slot_claims WHERE date = ? AND time = ?", (date, time_))
 
 
 # --- Password lockout -------------------------------------------------------------

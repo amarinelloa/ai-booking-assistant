@@ -45,7 +45,7 @@ current data. Logging out deletes the conversation, and messages older than
 | `web.py` | HTTP routes, browser sessions, rate limit | agent, bookings, calendar_service |
 | `agent.py` | Builds the Gemini chat and the tools | everything below |
 | `instructions.py` | The system prompt | config |
-| `bookings.py` | Book / cancel / reschedule (calendar + database together) | calendar_service, client_store |
+| `bookings.py` | Book / cancel / reschedule (calendar + database together), slot locking | calendar_service, client_store |
 | `calendar_service.py` | Opening hours, free slots, Google Calendar API, date helpers | Google Calendar |
 | `client_store.py` | All SQL | SQLite |
 | `knowledge_base.py` | Document search and private profile reader | the file system |
@@ -77,6 +77,21 @@ Wrong passwords are counted in the `login_failures` table. After
 is locked (not the browser, so opening a new browser doesn't help), and while
 it is locked the password isn't even checked. A successful login resets the
 count. The admin login uses the same table, keyed by IP address.
+
+## No double bookings
+
+Checking that a time is free and creating the calendar event are two separate
+calls to Google, so two people could both see 10:00 as free and both book it.
+`bookings.hold_slot()` prevents that: before checking, it inserts a row for
+that date and time into the `slot_claims` table, whose primary key is
+`(date, time)`. Only one request can insert it; the others get "no longer
+available" at once. The claim is deleted when the booking finishes (or fails),
+and a claim older than two minutes is ignored, so a crashed request can't block
+a slot. Because the lock is in the database, it works across several server
+processes. The web calendar and the chat both book through this one function.
+
+It only covers bookings made through this app: an event someone adds directly
+in Google Calendar in the same second can still overlap.
 
 Login takes two chat messages (user number, then password). The pending
 number is stored server-side, so the model doesn't have to remember it.

@@ -183,15 +183,14 @@ def build_session_tools(browser_sid: str) -> list[Callable]:
         """
         if not calendar_service.is_valid_date(date):
             return "ERROR: invalid date. Use the YYYY-MM-DD format."
-        free = calendar_service.get_free_slots(date)
-        if free is None:
-            return "ERROR: the calendar is not reachable right now."
-        if time not in free:
-            return f"ERROR: {date} at {time} is no longer free. Check availability again."
         user_number = (logged_in_client() or {}).get("user_number")
-        event_id = bookings.book(acting_sid(), date, time, client_name, user_number=user_number)
-        if event_id:
+        result, _ = bookings.book(acting_sid(), date, time, client_name, user_number=user_number)
+        if result == bookings.BOOKED:
             return f"SUCCESS: appointment booked for {client_name} on {date} at {time}."
+        if result == bookings.TAKEN:
+            return f"ERROR: {date} at {time} is no longer free. Check availability again."
+        if result == bookings.UNREACHABLE:
+            return "ERROR: the calendar is not reachable right now."
         return "ERROR: the appointment could not be saved in the calendar."
 
     def cancel_appointment(date: str, time: str) -> str:

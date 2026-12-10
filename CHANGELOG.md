@@ -13,6 +13,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Password lockout: after 5 wrong passwords in 15 minutes, chat login is locked for
   that user number and admin login for that IP address. New `BEHIND_PROXY` setting.
 - Admin login starts a fresh session.
+- No double bookings: a slot is locked in the database while it is checked and booked,
+  so two people booking the same time at once can't both get it. The web calendar and
+  the chat now share this one booking path.
 - "Today" is computed in the business timezone, not the server's.
 - The demo is now a neutral consulting business instead of a hearing-care clinic.
 - `CLINIC_NAME` / `CLINIC_ADDRESS` are renamed to `BUSINESS_NAME` / `BUSINESS_ADDRESS`.

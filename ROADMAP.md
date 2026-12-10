@@ -25,7 +25,7 @@ Found in a full code review. Each step ships with offline tests.
        each message, with a fresh system prompt (today's date, logged-in state).
 2. [x] **Password lockout:** lock a user number for 15 minutes after 5 wrong
        passwords in the chat, and limit admin login attempts.
-3. [ ] **No double bookings:** hold a lock around "check the slot, then create
+3. [x] **No double bookings:** hold a lock around "check the slot, then create
        the event", so two people can't take the same time at once.
 4. [ ] **Contact details enforced in code:** `book_appointment` refuses to book
        until the client has a phone number or email, instead of trusting the prompt.
