@@ -1,0 +1,43 @@
+name: Evals
+
+# Runs the evaluation set against the real Gemini model. It costs API calls, so
+# it only runs when started by hand: Actions → Evals → Run workflow.
+# Needs a repository secret named GOOGLE_API_KEY (Settings → Secrets and variables → Actions).
+
+on:
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: "Runs per case"
+        default: "1"
+      only:
+        description: "Only cases whose name contains (empty = all)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Check the API key secret
+        run: |
+          if [ -z "$GOOGLE_API_KEY" ]; then
+            echo "::error::Add a GOOGLE_API_KEY repository secret to run the evals."
+            exit 1
+          fi
+      - name: Run the evaluation set
+        env:
+          REPEAT: ${{ inputs.repeat }}
+          ONLY: ${{ inputs.only }}
+        run: python -m evals.run_evals --repeat "$REPEAT" --only "$ONLY" --pause 2

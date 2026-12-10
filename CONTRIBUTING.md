@@ -23,6 +23,8 @@ an in-memory fake and every test gets its own temporary database.
 2. Create a branch: `git checkout -b feature/short-description`.
 3. Keep the code style consistent: `ruff format .` and `ruff check .` must pass.
 4. Add or update tests for what you change, and make sure `pytest` passes.
+   If you change the prompt or a tool, run the evaluation set too
+   (`python -m evals.run_evals`, needs `GOOGLE_API_KEY`) and add a case for the new behavior.
 5. Update the README, `.env.example` or docs if behavior or configuration changes.
 6. Open a pull request and fill in the template.
 

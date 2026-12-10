@@ -131,6 +131,7 @@ knowledge_base/                 Markdown documents the agent can search
 └── profiles/                   Private client notes (git-ignored, except the demo)
 scripts/                        Demo data, Google Tasks auth, model list
 tests/                          Pytest suite (no network or API key needed)
+evals/                          Evaluation set: scripted conversations against real Gemini
 docs/                           Architecture, Google setup, example conversations
 ```
 
@@ -138,13 +139,33 @@ docs/                           Architecture, Google setup, example conversation
 
 ```bash
 pip install -r requirements-dev.txt
-pytest           # 75 tests, run offline with a fake calendar and a temporary database
+pytest           # 85 tests, run offline with a fake calendar and a temporary database
 ruff check .     # lint
 ruff format .    # format
 ```
 
 GitHub Actions runs the linter and the tests on Python 3.10–3.13 for every
 push and pull request.
+
+### Evaluation set
+
+The tests check the code; the **evaluation set** checks the model. It runs 17
+short conversations against the real Gemini model and checks which tools it
+calls and what it answers: that "next Wednesday" becomes the right date, that
+it never cancels without a yes, that a prompt-injection attempt leaks nothing,
+and so on. The calendar, email and Google Tasks are replaced by fakes, so
+nothing real is booked or sent.
+
+```bash
+python -m evals.run_evals --list          # see the cases
+python -m evals.run_evals                 # run them all (needs GOOGLE_API_KEY)
+python -m evals.run_evals --repeat 3      # models vary, so run each case 3 times
+python -m evals.run_evals --only cancel   # just the cases about cancelling
+```
+
+Run it after every prompt or tool change. It can also run on GitHub: add a
+`GOOGLE_API_KEY` repository secret, then **Actions → Evals → Run workflow**.
+Cases live in [`evals/cases.py`](evals/cases.py).
 
 ## Roadmap
 

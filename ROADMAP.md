@@ -32,7 +32,7 @@ Found in a full code review. Each step ships with offline tests.
 5. [x] **Reuse the Google Calendar connection** instead of building a new one on
        every call.
 6. [x] **CSRF protection** for the admin forms.
-7. [ ] **Evaluation set:** scripted conversations run against the real Gemini
+7. [x] **Evaluation set:** scripted conversations run against the real Gemini
        model, checking it still calls the right tools after prompt changes.
 8. [ ] **Pinned dependencies:** a lock file so every install gets the same versions.
 

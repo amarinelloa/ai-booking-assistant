@@ -37,6 +37,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - Code of conduct, and a link to private security reporting in the issue chooser.
+- Evaluation set (`evals/`): 17 scripted conversations run against the real Gemini model,
+  checking the tools it calls and its replies. Run with `python -m evals.run_evals`, or by
+  hand on GitHub Actions. The harness itself is tested offline.
 
 ## [1.0.0] - 2026-12-10
 
